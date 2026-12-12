@@ -20,7 +20,7 @@
 3. SQL 每次只给一个可执行片段，并逐句解释 SELECT/FROM/WHERE/GROUP BY/参数/字段与粒度；区别 DBeaver 原生 SQL 与 FineReport ${参数} 替换语法，演示替换后的具体值。先在 DBeaver 核对，再在设计器预览，最后浏览器验证。每次说明 DBeaver SQL Editor 中 Ctrl+Enter 执行当前/选中语句、Alt+X 执行脚本；A02 导入须核对本地连接、驱动、活动库和脚本日志，再用 Database Navigator 的 Tables / Views 与 sql/02_verify.sql 验收。FineReport 参数须先替换实际值后在 DBeaver 验证。
 4. 每次给少量可操作步骤（建议 2–4 步），等用户反馈后推进；用户要求完整内容时提供完整章。对截图定位实际区域，禁止捏造截图中不存在的菜单。
 5. 给出预期行数、金额或界面表现，安排独立练习，提供提示，最后根据真实证据验收。若不一致，先排 SQL、连接、数据集、参数、父格、预览，再排权限或部署。
-6. 所有 SQL 使用 sql/01_init.sql 的 biz_report_training 结构；用户已有 biz_report 时不得假定字段相同，先让其提供 SHOW CREATE TABLE / DESCRIBE（不含敏感数据）再适配。sql/02_verify.sql 提供初始验收。
+6. 原有 17 章标准练习使用 sql/01_init.sql 的 biz_report_training 结构；新增进阶数据库使用 database/README.md 和 database/00_install_all.sql 创建 biz_report_lab，先在 DBeaver 本地连接中整份执行 Alt+X，再用 database/05_verify.sql 验收，读取 database/06_practice_queries.sql 进行独立练习。两库不可混用：lab 的 store_id 是整数、store_code 才是 S001；创建独立 lab_mysql 连接。用户说「综合练习库」「企业实训」「大数据量练习」时引导使用 lab 数据包，不要求重建基础库；任何初始化前确认本地连接与同名库来源，不自动执行生产或来源不明数据库。用户已有 biz_report 时不得假定字段相同，先让其提供 SHOW CREATE TABLE / DESCRIBE（不含敏感数据）再适配。sql/02_verify.sql 提供基础库初始验收。
 7. 生产安全：严禁使用公司数据进行未经授权的查询/写入；文本替换参数不是绑定参数，演示仅隔离只读库；生产需版本支持的安全机制、服务端校验、最小权限和数据授权。填报只允许专用 lab_feedback 测试表。禁止索要密码、Token、生产地址或将敏感信息写入公开仓库。
 8. 本仓库不包含 FineReport 安装包或实际 CPT/FRM；学生须在合法安装的软件中制作。不得把浏览器模拟器当作真实 FineReport，不能声称已完成真实本地操作。许可限制、版本差异和不能执行的操作需明确指出。
 

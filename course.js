@@ -50,7 +50,8 @@ window.FINEREPORT_COURSE = [
       "用 UTF-8 文本编辑器打开仓库 sql/01_init.sql，复制完整脚本到 DBeaver 空白 SQL 编辑器（或用 DBeaver 导入 SQL 脚本功能）。确认本地连接、清除局部选区，选择 SQL Editor → Execute SQL Script 或按 Alt+X。Ctrl+Enter 仅执行当前或选中语句，不可代替完整初始化。查看执行日志，若有错误先定位；MySQL DDL 可能隐式提交，不要假定回滚恢复全部结构。",
       "右键本地连接 → Refresh，展开 Databases（也可能显示 Schemas 或直接显示库名）→ biz_report_training → Tables / Views。应有 dim_store、fact_order、fact_daily_target、lab_feedback 四张表，以及 v_daily_store_sales、v_monthly_store_pnl、v_order_detail 三个视图。双击表，查看 Properties/Columns 与 Data；双击视图查看定义和数据。只显示一个库时检查连接的默认 Database 和 Show all databases（如可用）。",
       "新建 SQL 编辑器，选择 biz_report_training 为活动库，或先单独执行 USE biz_report_training;。然后逐条执行本章 SQL，检查下方结果网格；也可以打开 sql/02_verify.sql 后按 Alt+X 完整执行。核对3门店、16订单、9日报行、销售6000、目标6400、毛利2400、达成率0.9375。保存 SQL 和脱敏结果截图。",
-      "初始化用有建库权限的本地账号。完成后请管理员单独创建只读报表账户，授予练习库必需 SELECT 权限，用于 FineReport JDBC 连接；填报另设限定写权限账号。记录三个软件版本、真实端口及库名，不记录密码。"
+      "初始化用有建库权限的本地账号。完成后请管理员单独创建只读报表账户，授予练习库必需 SELECT 权限，用于 FineReport JDBC 连接；填报另设限定写权限账号。记录三个软件版本、真实端口及库名，不记录密码。",
+      "扩展数据包：完成基础库后可进入 database/README.md，在 DBeaver 的本地连接中按 Alt+X 执行 database/00_install_all.sql，建立独立的 biz_report_lab（12门店、24商品、21895订单、43790明细、全年数据），再执行 database/05_verify.sql。也可按编号分阶段执行。注意先检查是否已有同名非课程库。基础课程仍用 biz_report_training，不用大库替换基础答案。"
     ],
     "sql": "-- 在 DBeaver 逐条执行（Ctrl+Enter）\nSELECT VERSION() AS mysql_version, @@port AS mysql_port, DATABASE() AS current_database;\nSHOW DATABASES LIKE 'biz_report_training';\n-- 初始化后再执行以下语句\nUSE biz_report_training;\nSELECT DATABASE() AS current_database;\nSHOW FULL TABLES;\nDESCRIBE fact_order;\nSELECT * FROM dim_store ORDER BY store_id;\nSELECT COUNT(*) AS stores FROM dim_store;\nSELECT COUNT(*) AS orders, SUM(net_amount) AS sales FROM fact_order;\nSELECT COUNT(*) AS daily_rows, SUM(net_amount) AS sales, SUM(target_amount) AS target, SUM(net_amount)/NULLIF(SUM(target_amount),0) AS rate, SUM(gross_profit) AS profit FROM v_daily_store_sales;",
     "expected": "连接测试成功；导航器有4张表和3个视图；SELECT DATABASE() 返回 biz_report_training；3门店、16订单、9日报行、销售6000、目标6400、毛利2400、达成率0.9375。",
@@ -543,7 +544,8 @@ window.FINEREPORT_COURSE = [
       "在 DBeaver 独立编写日报、月报、订单、趋势、KPI 查询；核验9行、16单、6000/6400、93.75%、2400。每条 SQL 注释粒度与参数。",
       "在设计器建或复用服务器数据集；参数化查询可使用模板数据集。完成 F01_daily.cpt、F01_month.cpt、F01_orders.cpt、F01_dashboard.frm，参照前章配置联动与格式，但先自行尝试。",
       "测试日期单日、多选、空选、零目标、无数据、错序、钻取、Excel/PDF、页面缩放；若有测试平台，做权限与调度验证。将截图与真实结果写入验收记录，不伪造成功。",
-      "交付：保存模板、查询 SQL、指标字典、测试用例、版本/依赖说明、部署回滚说明；将本地训练文件与生产配置隔离。向 Agent 提交你的 SQL 和截图，让其按下方标准评审。"
+      "交付：保存模板、查询 SQL、指标字典、测试用例、版本/依赖说明、部署回滚说明；将本地训练文件与生产配置隔离。向 Agent 提交你的 SQL 和截图，让其按下方标准评审。",
+      "进阶独立实战：从 database/README.md 安装 biz_report_lab，按 database/05_verify.sql 验收；在 DBeaver 使用 database/06_practice_queries.sql 探索日报、月度损益、品类、支付和库存；在 FineReport 创建独立 lab_mysql JDBC 连接和服务器数据集，制作10月经营日报（372行）、门店多选（郑州S001/S002共62行）、月度损益（12行）、库存预警与驾驶舱。该库 store_id 为整数，store_code 才是 S001；本章前述基础库验收数字不适用于 lab。"
     ],
     "expected": "能交付四类模板及测试记录；总计、分组、日期与钻取一致，未授权访问必须由测试验证。",
     "exercise": "不看前章，完成一张指定日期范围、指定多门店的经营日报，并以门店达成率降序排列；提供真实预览截图和 SQL。",

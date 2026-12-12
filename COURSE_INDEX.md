@@ -19,3 +19,5 @@
 - F02 毕业考核、常见工单与能力自评
 
 每章文件：lessons/对应编号.md。C2 等短编号可由 Agent 映射为 C02。
+
+扩展：企业经营全年实训数据库（[database/README.md](database/README.md)），配合 A02 安装、F01 独立项目使用。

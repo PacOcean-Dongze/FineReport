@@ -38,7 +38,11 @@ python -m http.server 8765 --bind 127.0.0.1
 
 17 章均有目标、原理、详细操作、验收、练习、参考答案、测验、排错与参考文档。网页可检索章节、记录完成进度与笔记、上一章/下一章、复制 SQL、展开答案及导出学习记录，还有多选查询模拟实验。模拟器不连接数据库、不生成实际 CPT。
 
-## 本地数据库实操
+## 新增：企业经营数据包（DBeaver 一键导入）
+
+[database/README.md](database/README.md) 是完整数据包说明。新手可直接下载 [database/00_install_all.sql](database/00_install_all.sql)，在 DBeaver 本地 MySQL SQL Editor 中按 Alt+X 执行整个文件，自动创建独立的 `biz_report_lab`（14 张表、7 个视图、12 门店、24 商品、21,895 单、43,790 条订单明细、2026 全年数据），再运行 [database/05_verify.sql](database/05_verify.sql) 与 [database/06_practice_queries.sql](database/06_practice_queries.sql)。也可分阶段执行。原有 17 章标准答案继续使用基础库 `biz_report_training`，两者可并存，进阶库用于独立实操；不覆盖任何已有业务库。首次确认同名库不存在或确为本课程库，真实 MySQL 执行后必须验收。
+
+## 本地数据库实操（基础课程）
 
 1. 安装或复用 [MySQL Community Server](https://dev.mysql.com/downloads/mysql/)、[DBeaver Community](https://dbeaver.io/download/) 与合法 FineReport 设计器。MySQL 存储数据并执行 SQL；DBeaver 编写和验证 SQL；FineReport 独立连接 MySQL，不通过 DBeaver 转发。详见 [A02](lessons/A02.md)。
 2. 在 DBeaver 连接 **本地练习实例**（Host 127.0.0.1、实际 Port、Database 初次留空），用有建库权限的账户测试连接。将 [sql/01_init.sql](sql/01_init.sql) 完整载入 SQL 编辑器，清除选区并按 Alt+X 执行整个脚本；它使用独立的 `biz_report_training`，不覆盖原有 `biz_report`。若已有同名非课程库，停止，先核对。
@@ -59,6 +63,7 @@ FineReport/
   style.css             页面样式
   start.cmd             Windows 打开课程
   lessons/              独立 Markdown 章节
+  database/             企业经营综合练习库（含一键安装、分阶段脚本、数据字典、练习）
   sql/01_init.sql       建库、表、模拟数据、视图
   sql/02_verify.sql     对账查询
   tests/check.js        内容与模拟器静态/逻辑检查（可选 Node）

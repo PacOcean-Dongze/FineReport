@@ -1,0 +1,15 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
+const {scan:sql}=require("../scripts/check-sql.js"),{scan:js}=require("../scripts/check-js.js");
+const root=path.resolve(__dirname,"..");
+assert.equal(sql(fs.readFileSync(path.join(root,"assets/dataset-example.sql"),"utf8")).fail.length,0);
+assert.equal(sql("SELECT 'DELETE; FROM' AS a FROM t WHERE id=1;").fail.length,0);
+assert.ok(sql("SELECT * FROM t; DELETE FROM t;").fail.length);
+assert.ok(sql("SELECT * FROM t INTO OUTFILE '/tmp/x';").fail.length);
+assert.ok(sql("/*!50000 UPDATE t SET a=1 */ SELECT 1;").fail.length);
+assert.ok(sql("SELECT 'unclosed").fail.length);
+assert.ok(sql("SELECT * FROM t").warn.length);
+assert.equal(js(fs.readFileSync(path.join(root,"assets/control-event.js"),"utf8")).fail.length,0);
+assert.ok(js("var broken = ;").fail.length);
+assert.ok(js("var token='example';").fail.length);
+for(const p of ["SKILL.md","references/database-analysis.md","references/sql-development.md","references/js-events.md","references/teaching.md","references/operations.md","references/integration.md","references/delivery.md","projects/retail-operations.md","workbench/sql/03_october_acceptance.sql"])assert.ok(fs.existsSync(path.join(root,p)),p);
+console.log("OK: workbench resources and static scanner cases. Runtime NOT verified.");

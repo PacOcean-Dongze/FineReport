@@ -618,5 +618,244 @@ window.FINEREPORT_COURSE = [
     "refs": [
       "https://help.fanruan.com/finereport/"
     ]
+  },
+  {
+    "id": "G01",
+    "group": "G · 企业开发工作台",
+    "title": "数据库认知：数据资产卡与业务口径",
+    "time": 65,
+    "goal": "独立接手陌生 MySQL 数据库，建立字段、粒度、关联键和指标定义清单，不盲写报表 SQL。",
+    "concept": "数据库探查先元数据后统计。information_schema.table_rows 对 InnoDB 通常是估算值，COUNT(*) 才是查询时的实际计数；生产大表不能随意全表扫描。字段类型、主键、外键和业务粒度决定能否安全 JOIN。",
+    "steps": [
+      "确认本地 biz_report_lab 已通过 database/05_verify.sql。DBeaver 打开本地连接，切换活动库，运行 SELECT DATABASE()。企业陌生库只能使用授权只读账号，先获得真实结构，不复制客户数据。",
+      "打开 workbench/sql/01_inspect.sql。先执行表/视图清单，再执行字段、索引、外键查询；理解 table_rows 为估算，视图行数可能为空。DBeaver 双击 fact_order_item，查看 Columns、Constraints、Foreign Keys。",
+      "填写 assets/data-asset-card.md：fact_order 一单一行，fact_order_item 一单多行，fact_daily_target 日期×门店，fact_monthly_expense 月份×门店；记录时间列、度量、主键和关联键。不要把 store_code 与 store_id 混用。",
+      "在练习库运行订单、明细和门店数量核验；用下方 SQL 对比 JOIN 前后行数：21895 与43790，差异不是丢单而是粒度变化。若把每日目标直接关联订单明细，会重复目标。",
+      "填写 assets/metric-contract.md：净销售是否包含折扣、退款/税费规则（本模拟库没有退款税费字段）、目标为0如何显示、客单价分母、日期边界、权限、空选择。未知口径标为待确认，不自行发明。",
+      "根据资产卡先选 v_daily_store_sales 制作日报；订单钻取使用 v_order_summary（订单级）或 v_order_detail（商品行级），明确输出粒度。提交资产卡与口径确认单给 Agent 审核后再开始开发。"
+    ],
+    "sql": "USE biz_report_lab;\nSELECT table_name,table_type,table_rows FROM information_schema.tables WHERE table_schema=DATABASE() ORDER BY table_name;\nSELECT COUNT(*) AS order_rows FROM fact_order;\nSELECT COUNT(*) AS joined_rows,COUNT(DISTINCT o.order_id) AS distinct_orders FROM fact_order o JOIN fact_order_item i ON i.order_id=o.order_id;",
+    "expected": "14 张表、7 个视图；21895单、43790明细；至少完成四张资产卡和六项口径定义。",
+    "exercise": "说明如何同时统计订单数、销售额与每日目标而不放大金额；找出两个库的 store_id 差异。",
+    "answer": "先在订单明细按订单聚合，再按日期与门店聚合；按日期×门店连接目标，或直接用已经对账的 v_daily_store_sales。基础库 store_id 是 S001 字符串，lab 的 store_id 为整数而 store_code 为 S001。",
+    "quiz": [
+      "InnoDB information_schema.tables.table_rows 可以直接作为精确验收行数吗？",
+      [
+        "可以",
+        "不可以，通常为估算",
+        "仅在有外键时可以"
+      ],
+      1,
+      "元数据统计可能近似；练习库可以用精确 COUNT(*) 核对，生产大表要评估扫描成本。"
+    ],
+    "trouble": "库名或字段不匹配：先确认活动库；JOIN 行数放大：检查关联双方的粒度、唯一键和实际基数；权限不足：联系管理员获取只读权限，不提权。",
+    "refs": [
+      "https://help.fanruan.com/finereport/"
+    ]
+  },
+  {
+    "id": "G02",
+    "group": "G · 企业开发工作台",
+    "title": "高级 SQL：CTE、窗口函数、环比、TopN",
+    "time": 90,
+    "goal": "能编写可验收的月度排名、环比、分类贡献和零销售日期报表。",
+    "concept": "CTE 把复杂 SQL 分段；窗口函数保留明细行但进行分组排序或前值读取；ROW_NUMBER 确保固定数量，DENSE_RANK 保留并列名次。比率不是可加指标，2026 年单年数据无法计算真正同比，缺少上年数据应显示为空。",
+    "steps": [
+      "使用 lab_mysql 对应数据库 biz_report_lab；在 DBeaver 打开 workbench/sql/02_analytics.sql，先验证原始月报有144行（12店×12月）。了解 ym 的 CHAR(7) 格式在固定 YYYY-MM 下可按时间排序。",
+      "运行本章第一条 WITH 查询：monthly 先把月度数据分店，LAG(net_amount) 取同一门店上月销售；外层计算环比 (本月-上月)/NULLIF(上月,0)，2026-01 应为空。不要先筛10月再 LAG，否则没有9月。",
+      "运行第二条查询：ROW_NUMBER 按月份分区，销售降序、store_id 作同分稳定排序，每月前三名。预期全年36行；改 DENSE_RANK 观察并列是否可能超过3行。",
+      "运行第三条查询，GROUP BY 分类、SUM 销售，窗口 SUM(SUM(...)) OVER() 求全量分母。百分比保持小数，FineReport 用 0.00% 显示。",
+      "将每个验证过的 SELECT/CTE 单独建为 FineReport 模板数据集，依次绑定月份、门店、销售、环比；先用无参数 SQL 预览，再加日期或月份过滤。若引擎包装 CTE 后失败，可由管理员创建只读视图或改写派生表；不要断言所有 11.5.17 数据集都支持相同包装。",
+      "运行 node scripts/check-sql.js <你的数据集SQL文件>（可选 Node）。静态扫描不等于 SQL 语法或业务正确，仍须在 DBeaver 执行 EXPLAIN、数据集预览与浏览器对账。"
+    ],
+    "sql": "-- 月环比：先计算窗口，再筛月份\nWITH m AS (SELECT ym,store_id,store_name,net_amount,LAG(net_amount) OVER(PARTITION BY store_id ORDER BY ym) prev_sales FROM v_monthly_store_pnl)\nSELECT ym,store_id,store_name,net_amount,prev_sales,(net_amount-prev_sales)/NULLIF(prev_sales,0) AS mom_rate FROM m ORDER BY ym,store_id;\n-- 每月前三\nWITH ranked AS (SELECT ym,store_id,store_name,net_amount,ROW_NUMBER() OVER(PARTITION BY ym ORDER BY net_amount DESC,store_id) rn FROM v_monthly_store_pnl)\nSELECT ym,store_id,store_name,net_amount,rn FROM ranked WHERE rn<=3 ORDER BY ym,rn;\n-- 10月品类贡献\nSELECT category_name,SUM(line_amount) AS sales,SUM(line_amount)/NULLIF(SUM(SUM(line_amount)) OVER(),0) AS share FROM v_order_detail WHERE order_date>='2026-10-01' AND order_date<'2026-11-01' GROUP BY category_name ORDER BY category_name;",
+    "expected": "环比144行，1月12个环比为空；Top3 36行；分类贡献之和约100%。",
+    "exercise": "仅显示10月门店环比，保留9月作为计算依据；制作按环比排序的月报。",
+    "answer": "在 CTE 内保留全年或至少9–10月，外层 WHERE ym='2026-10'；12行结果，排序可用派生表计算列，数据库与设计器分别验证。",
+    "quiz": [
+      "计算10月环比时，应该在哪一步筛选10月？",
+      [
+        "先筛10月再 LAG",
+        "计算 LAG 后再筛10月",
+        "不需要9月数据"
+      ],
+      1,
+      "先筛会丢掉前月记录。"
+    ],
+    "trouble": "CTE 客户端成功但数据集失败：检查引擎最终 SQL、数据库方言及包装方式，尝试派生表或已授权视图；环比为空：先查前月及分母；排序异常：检查数值类型和稳定排序。",
+    "refs": [
+      "https://help.fanruan.com/finereport/",
+      "https://dev.mysql.com/doc/refman/8.0/en/window-functions.html"
+    ]
+  },
+  {
+    "id": "G03",
+    "group": "G · 企业开发工作台",
+    "title": "JavaScript 控件事件与浏览器调试",
+    "time": 85,
+    "goal": "区分公式、SQL 和 JavaScript，能为 CPT 参数控件配置编辑后事件并用 F12 验证实际返回值。",
+    "concept": "SQL 在数据库执行，公式在报表引擎计算，JS 控件事件在浏览器执行。CPT 事件与 FVS 事件 API 不一定相同；优先原生数据字典联动，只有原生功能不足才加 JS。不能把 FR.* 或 this.getValue() 放进 SQL 或公式栏。",
+    "steps": [
+      "复制 C01_filter.cpt 为 G03_event.cpt，确认 store 下拉框实际值为 S001、显示值为门店名称；先不写 JS，确保查询成功。",
+      "选中参数面板的 store 下拉框，在控件属性的事件设置中新增「编辑后」。实际事件选项以当前控件为准；不要在单元格公式编辑器里粘贴。",
+      "打开 assets/control-event.js，将其中事件函数体复制到编辑后事件的 JavaScript 编辑区（不包含外层函数）。它使用官方获取当前控件的 this.getValue()，只在控制台输出当前模拟门店编码，不改数据库、不调用外部网络。",
+      "分页预览，打开浏览器 F12 → Console，切换 S001 到 S002；确认日志显示实际值 S002，点击查询后报表显示600/900/500。若没触发，确认事件位置、控件名、预览模式和是否真的发生编辑。",
+      "用 C02 下拉复选框重复实验，观察其返回值（字符串或数组取决于配置）；不假定返回格式，按实际值调整 SQL，空选必须遵循无数据约定。",
+      "使用 node --check assets/control-event.js 及 node scripts/check-js.js assets/control-event.js 做静态检查；脚本仅验证 JS 语法/风险关键词，不能模拟 FineReport 运行时。生产去掉调试日志，禁记凭据和客户数据；FVS 使用对应插件官方 JS 接口，不直接移植 CPT 片段。"
+    ],
+    "expected": "切换 CPT 下拉框后控制台出现 S002，查询数据正确；能解释 SQL、公式、JS 各运行在哪里。",
+    "exercise": "将编辑后事件改为仅当值为空时记录提示，保持原查询逻辑不变，测试空值和非空值。",
+    "answer": "读取 var value=this.getValue(); 若 value===null 或 value===undefined 或 value===''，则 console.log('练习：未选择门店');。事件应先在本地预览验证；不在日志记录真实个人数据。",
+    "quiz": [
+      "this.getValue() 应粘贴在哪里？",
+      [
+        "SQL 查询编辑器",
+        "单元格公式栏",
+        "当前控件的 JS 事件编辑区"
+      ],
+      2,
+      "事件上下文的 this 指当前控件；公式与 SQL 运行环境不同。"
+    ],
+    "trouble": "FR is not defined：核对是否浏览器预览及当前模板类型；this.getValue is not a function：确认事件绑定对象；无日志：检查 Console 过滤、触发类型；先撤销 JS，确认原生联动正常。",
+    "refs": [
+      "https://help.fanruan.com/finereport/doc-view-1176.html",
+      "https://help.fanruan.com/finereport/doc-view-1677.html",
+      "https://help.fanruan.com/finereport/doc-view-4327"
+    ]
+  },
+  {
+    "id": "G04",
+    "group": "G · 企业开发工作台",
+    "title": "完整经营分析需求：日报、损益、库存与支付",
+    "time": 120,
+    "goal": "以 biz_report_lab 独立完成四类业务报表，使用统一指标口径和可复现的验收记录。",
+    "concept": "企业报表开发从需求和指标口径开始，不从拖字段开始。数据层、展示层、交互层、权限层分开；统一日期窗口、维度键和数据粒度。",
+    "steps": [
+      "阅读 projects/retail-operations.md，填写 assets/metric-contract.md。定义10月1日至31日、12门店、净销售/目标/达成/订单数/毛利及经营利润、库存快照日期、支付类型。",
+      "先画报表表头：日报 A1:I1 标题；A2:I2 日期、城市、门店、销售、目标、达成率、订单数、毛利、客单价；A3:I3 绑定字段，日期×门店粒度。使用 database/06_practice_queries.sql 与 workbench/sql/03_october_acceptance.sql 对账。",
+      "在 FineReport 11.5.17 建 lab_mysql 连接，创建 ds_lab_daily、ds_lab_pnl、ds_lab_inventory、ds_lab_payment；每个数据集一条 SELECT，先 DBeaver 校验再复制。日报默认10月372行。",
+      "创建城市单选与门店下拉复选框，门店字典实际值 store_code；按 C02 设置分隔符，郑州 S001/S002 应有62行。空选0行，日期颠倒0行；跨城市不匹配不能查询。",
+      "月损益表：使用 v_monthly_store_pnl，ym='2026-10'，12行；库存表使用 v_inventory_alert，snapshot_date='2026-10-31' 且 alert_status='预警'；支付图表按 payment_method 汇总并与日报销售对账。",
+      "完成经营驾驶舱 FVS（有许可）或 CPT 替代页，并通过 C03 钻取到 v_order_summary 的订单级记录。保存项目目录、SQL、模板及脱敏截图；按验收脚本与 assets/test-cases.md 逐项打勾。"
+    ],
+    "expected": "日报372行；郑州双选62行；月报12行；10月支付和销售相等；四类报表及驾驶舱/替代交付都有真实预览证据。",
+    "exercise": "为开封城市制作10月日报并加入库存预警钻取，验证日/月粒度和门店字典。",
+    "answer": "开封4店×31天=124行；库存快照仅10月31日，按店编码（或明确转换后的整数 store_id）过滤；库存与销售不可直接按日期×门店连接后重复求和。",
+    "quiz": [
+      "将月度费用与商品订单明细直接 JOIN 后 SUM 月费，会发生什么？",
+      [
+        "费用可能被重复累加",
+        "费用一定自动去重",
+        "没有影响"
+      ],
+      0,
+      "费用的粒度是月份×门店，需先把销售聚合到同一粒度。"
+    ],
+    "trouble": "日报与支付对不上：检查订单粒度、日期范围、支付金额；库存数异常：确认只选同一快照日；FVS 入口缺失：按 D02 CPT 替代路线。",
+    "refs": [
+      "https://help.fanruan.com/finereport/"
+    ]
+  },
+  {
+    "id": "G05",
+    "group": "G · 企业开发工作台",
+    "title": "开放平台接口与系统集成入门",
+    "time": 65,
+    "goal": "理解 REST、HTTP 请求、鉴权、会话与接口权限，能制定授权测试接口的验证计划。",
+    "concept": "浏览器能打开 FineReport 决策平台，不代表存在可任意调用的 REST API。开放平台接口可能依赖插件及版本配置；认证方式、请求路径和参数来自目标系统官方文档与管理员批准的配置。HTTP 200 也不一定业务成功。",
+    "steps": [
+      "先确认是个人本地测试平台或经管理员授权的测试环境；无许可或授权时只学习接口结构，不发送真实请求。记录 FineReport 11.5.17、插件版本、接口用途与最小权限。",
+      "从官方开放平台文档确认目标接口是否需要开放平台插件/子插件、应用认证、调用权限。只使用文档提供或管理员确认的测试接口，不猜测 token 登录路径、不过度申请管理员权限。",
+      "打开浏览器 F12 → Network，在自己授权的测试页面执行一次普通查询或导出，观察 Method、状态码、耗时、响应类型；只记脱敏信息，不复制 Cookie、Authorization、完整请求头或客户数据。内部网络请求不自动等于受支持的公开 API。",
+      "使用 workbench/sql/03_october_acceptance.sql 建立基线，若有管理员配置的公开测试接口，可使用其官方工具或客户端调用，限制日期和数据范围，核对状态码、业务响应、行数、金额。",
+      "编写接口测试矩阵：成功、参数缺失、授权失败、无数据、超时、导出失败。401 通常与认证有关，403 通常与权限有关，404 先查路径/部署/资源；不能通过关安全机制、绕过 CORS 或伪造身份解决。",
+      "交付接口使用说明、权限边界、脱敏样例、失败处理、超时及回滚。未实际发送请求时记录「仅方案验证」，不能称为接口已打通。"
+    ],
+    "expected": "能独立说明 HTTP 请求与业务结果的区别；有授权时交付实际接口测试记录，否则交付可执行测试计划并标明未验证。",
+    "exercise": "设计一个只读取指定月份、指定门店销售额的接口验证方案，不提供真实凭据。",
+    "answer": "明确公开接口文档、读权限、日期和门店校验、请求响应结构、与 MySQL 对账、无权限的负向测试、超时及脱敏记录。真实路径待管理员和官方版本确认。",
+    "quiz": [
+      "在 F12 中看到内部接口后，是否可以直接将 Cookie 复制到自动化程序长期使用？",
+      [
+        "可以",
+        "不可以，应使用受支持的授权接口和认证机制",
+        "只要是 GET 就可以"
+      ],
+      1,
+      "内部会话不是长期接口凭据，须遵循管理员授权、官方认证和最小权限。"
+    ],
+    "trouble": "401/403：核对认证与授权，停止重复失败请求；404：核对部署上下文和正式文档路径；接口不可用：记录许可/插件条件，用报表导出替代，不伪造调用。",
+    "refs": [
+      "https://help.fanruan.com/finereport/edition-view-54443-65.html",
+      "https://help.fanruan.com/finereport/doc-view-4934.html",
+      "https://help.fanruan.com/finereport/edition-view-57323-0.html"
+    ]
+  },
+  {
+    "id": "G06",
+    "group": "G · 企业开发工作台",
+    "title": "排错工作台：11300001、重复数据、联动失效",
+    "time": 75,
+    "goal": "用证据链定位数据库、数据集、模板、浏览器、部署五层问题，能独立写故障复盘。",
+    "concept": "错误码只是现象，不足以推断唯一根因。每次只改变一个变量，先复现、找最小示例、记录对照结果，再修复和回归。",
+    "steps": [
+      "复制一张已正常预览的 CPT 为 G06_debug_v1.cpt，保留原文件。记录版本、模板类型、具体报错、时间、参数与前一次正常行为（不含密码）。",
+      "数据集报错（含11300001）：在 DBeaver 用具体值执行最终 SQL，核对连接、字段、权限、函数和时间范围；再在 FineReport 新建最小 SELECT 数据集逐步增加 JOIN、参数和排序，确认哪个片段导致失败。",
+      "数据重复：运行 workbench/sql/01_inspect.sql 与 G01 JOIN 对比，确认 SQL 粒度；若数据集正确，检查列表/分组、横纵扩展、左右父格与上父格，不靠隐藏行解决。",
+      "联动失败：先检查参数名、默认值、实际/显示值与事件触发；在 FVS 检查指定对象、组件名称和点击字段，CPT 检查参数面板与超链接。用固定 S002 确认目标本身能查，再恢复动态值。",
+      "导出或发布失败：检查目标平台连接、版本、FineVis 插件、目录和导出权限，核对浏览器 Network、控制台与经授权的服务器日志；避免把401、403、404一概归为网络问题。",
+      "填写 assets/incident-report.md；写根因证据、修复动作、回归用例及回退方案。若未复现，结论写待确认而非已修复。不得自动改写 CPT/FVS/旧 FRM 序列化文件。"
+    ],
+    "expected": "至少完成三个故障工单：参数不匹配、数据重复、联动失败。每个有复现、定位、修复及回归证据。",
+    "exercise": "人为把本地测试报表的 store 参数名改成 store_wrong，找出问题并恢复。",
+    "answer": "DBeaver 固定编码 SQL 正常；FineReport 数据集默认值/参数匹配失败或提示输入；恢复 store 同名并预览两家门店，记录真实报错和修复结果。",
+    "quiz": [
+      "发现11300001后第一步应该做什么？",
+      [
+        "删除报表重建",
+        "直接认定为数据库索引问题",
+        "保留错误证据并验证最小数据集及真实 SQL"
+      ],
+      2,
+      "错误码不是唯一根因，逐层验证能降低误修风险。"
+    ],
+    "trouble": "无法复现：保留截图和步骤，检查时间、环境和数据变化；日志含敏感数据时先脱敏；无法打开旧 FRM 时保留备份，使用官方兼容维护流程。",
+    "refs": [
+      "https://help.fanruan.com/finereport/",
+      "https://help.fanruan.com/finereport/doc-view-4327"
+    ]
+  },
+  {
+    "id": "G07",
+    "group": "G · 企业开发工作台",
+    "title": "交付门禁、回归测试与独立项目评审",
+    "time": 80,
+    "goal": "形成专业交付物：需求、资产卡、口径、SQL、模板、权限测试、证据和回滚说明。",
+    "concept": "静态检查只能发现部分风险；真实数据库执行、FineReport 预览、权限负向测试和业务验收不能由静态 PASS 替代。代码与模板交付必须可回退，数据库写入限于本地专用练习表。",
+    "steps": [
+      "打开 assets/delivery-checklist.md 与 assets/test-cases.md，建立本地项目目录：sql/、templates/、evidence/、docs/；不要把真实凭据、公司截图或客户数据放公开仓库。",
+      "对所有数据集 SQL 使用 node scripts/check-sql.js <文件>，对自写事件使用 node scripts/check-js.js <文件>。修复 FAIL；记录 WARN 及为何接受。没有 Node 时可在 DBeaver 与设计器人工核对，不谎称跑过脚本。",
+      "在 DBeaver 执行 database/05_verify.sql 和 workbench/sql/03_october_acceptance.sql（前者适用于初始未修改的数据）；记录实际结果，核对每个数据集的行数和数值。",
+      "FineReport 逐一预览正常、空值、零目标、日期颠倒、多选、钻取、图表、Excel/PDF。填报只用 lab_feedback；权限测试在授权环境执行，使用普通账号验证未授权资源不能访问。",
+      "发布到批准的测试平台前备份旧模板，记录版本、连接名、依赖数据集、插件及授权。发布后执行同样测试；失败时由授权人员按备份回滚，不能覆盖唯一副本。",
+      "独立完成 G04 项目，提交 assets/delivery-checklist.md 以及真实证据。建议评分100：口径与资产15、SQL及核验25、报表与交互25、项目测试20、交付与安全15；80分且无严重数据/权限问题才建议通过。缺证据按未验证计。"
+    ],
+    "expected": "完整交付包；静态检查结果、数据库执行结果与真实设计器预览分开记录；安全或关键金额错误未修复不得交付。",
+    "exercise": "向 Agent 发送「R7 项目验收」，提交你自己制作的报表、SQL 和脱敏截图，要求仅按证据评分。",
+    "answer": "Agent 检查资料、执行能力和实际结果，分别写通过/失败/未验证，输出改动范围、风险、证据、复测及回滚建议。",
+    "quiz": [
+      "静态 SQL 检查通过，是否意味着报表可以直接上线？",
+      [
+        "是",
+        "否，仍须真实执行、预览、权限与业务验收",
+        "只要有图表就行"
+      ],
+      1,
+      "静态扫描不验证数据库执行计划、业务数据、FineReport 引擎或权限。"
+    ],
+    "trouble": "测试缺权限或插件：注明未验证并提供替代方案；发现真实公司数据：停止公开上传并改用模拟样本；测试失败：修复后重跑相关及回归用例。",
+    "refs": [
+      "https://help.fanruan.com/finereport/"
+    ]
   }
 ];

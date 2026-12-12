@@ -3,8 +3,8 @@ const fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
 const root=path.resolve(__dirname,".."),ctx={window:{}};
 vm.runInNewContext(fs.readFileSync(path.join(root,"course.js"),"utf8"),ctx);
 const course=ctx.window.FINEREPORT_COURSE;
-assert.equal(course.length,17);
-assert.equal(new Set(course.map(l=>l.id)).size,17);
+assert.equal(course.length,24);
+assert.equal(new Set(course.map(l=>l.id)).size,24);
 for(const l of course){for(const f of ["id","title","goal","concept","expected","exercise","answer","trouble"])assert.ok(l[f],l.id+" missing "+f);assert.ok(l.steps.length>=5);assert.ok(l.quiz[2]>=0&&l.quiz[2]<l.quiz[1].length);assert.ok(fs.existsSync(path.join(root,"lessons",l.id+".md")));}
 const {ROWS,queryRows,totals}=require("../app.js");
 assert.equal(ROWS.length,9);
@@ -16,7 +16,7 @@ assert.equal(queryRows("2026-10-01","2026-10-03","郑州",[]).length,0);
 assert.equal(queryRows("2026-10-03","2026-10-01","",["S001"]).length,0);
 assert.equal(totals(queryRows("2026-10-03","2026-10-03","洛阳",["S003"])).rate,null);
 assert.equal(totals(queryRows("2026-10-02","2026-10-03","郑州",["S002"])).sales,1400);
-console.log("OK: 17 chapters, unique IDs, lesson files, simulator totals, multi-select, empty and invalid-date cases.");
+console.log("OK: 24 chapters, unique IDs, lesson files, simulator totals, multi-select, empty and invalid-date cases.");
 
 // Ensure all learning surfaces use the selected client.
 const a02=course.find(l=>l.id==='A02');
@@ -33,3 +33,6 @@ assert.match(d02.title,/FVS/);
 assert.ok(d02.steps.some(s=>s.includes('新建可视化看板')));
 assert.ok(d02.steps.some(s=>s.includes('D02_dashboard.cpt')));
 assert.ok(!course.some(l=>l.steps.some(s=>s.includes('文件 → 新建决策报表'))));
+
+assert.ok(course.some(l=>l.id==='G07'));
+assert.match(fs.readFileSync(path.join(root,'app.js'),'utf8'),/track/);

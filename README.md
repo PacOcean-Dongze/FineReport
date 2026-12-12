@@ -1,4 +1,4 @@
-# FineReport Academy | 帆软零基础到独立开发
+# FineReport Academy 2.0 | 零基础教学 + 企业开发工作台
 
 面向第一次接触 FineReport、希望从 SQL 取数走到企业报表交付的学员。中文课程以 **DBeaver Community + MySQL Server + FineReport 11.5.17 本地设计器** 为基线，使用可复现的模拟门店经营数据。不是帆软官方项目。
 
@@ -10,7 +10,7 @@
 
 将下面一段发送给支持 Git/文件读取的本地 Agent（例如具备本地文件及浏览器能力的编码 Agent）：
 
-> 加载 https://github.com/PacOcean-Dongze/FineReport.git ，读取 README.md 和 AGENTS.md，打开交互教程 index.html，启动 FineReport 零基础教学。按我选择的章节一步一步教，结合练习数据库和我的实际界面进行核验。
+> 加载 https://github.com/PacOcean-Dongze/FineReport.git ，读取 README.md、AGENTS.md 和 SKILL.md，打开交互教程 index.html，启动 FineReport 零基础教学。按我选择的章节一步一步教，结合练习数据库和我的实际界面进行核验。
 
 Agent 应读取 [AGENTS.md](AGENTS.md) 的教学协议。若能打开本地浏览器，会呈现可点击章节的学习网页；若不能打开，可提供章节编号菜单并通过对话教学。**不是所有 Agent 都能直接在聊天中展示可点击界面；网页没有接入模型 API，选择章节后可复制指令到 Agent。** 无需 API Key、npm、付费后端或额外插件来阅读网页。
 
@@ -40,7 +40,17 @@ python -m http.server 8765 --bind 127.0.0.1
 | E 交付 | [E01](lessons/E01.md) · [E02](lessons/E02.md) · [E03](lessons/E03.md) | 填报、部署、权限、调度和性能 |
 | F 实战 | [F01](lessons/F01.md) · [F02](lessons/F02.md) | 完整项目、毕业考核 |
 
-17 章均有目标、原理、详细操作、验收、练习、参考答案、测验、排错与参考文档。网页可检索章节、记录完成进度与笔记、上一章/下一章、复制 SQL、展开答案及导出学习记录，还有多选查询模拟实验。模拟器不连接数据库、不生成实际 CPT。
+| G 企业开发工作台 | [G01](lessons/G01.md) · [G02](lessons/G02.md) · [G03](lessons/G03.md) · [G04](lessons/G04.md) · [G05](lessons/G05.md) · [G06](lessons/G06.md) · [G07](lessons/G07.md) | 数据库认知、高级 SQL、JS、企业项目、集成、排错、交付 |
+
+24 章均有目标、原理、详细操作、验收、练习、参考答案、测验、排错与参考文档。网页可检索章节、记录完成进度与笔记、上一章/下一章、复制 SQL、展开答案及导出学习记录，还有多选查询模拟实验。模拟器不连接数据库、不生成实际 CPT。
+
+## 企业开发工作台（本地 Agent）
+
+通过 [SKILL.md](SKILL.md) 按任务分流：R1 数据库分析、R2 SQL 开发、R3 JS 事件、R4 教学、R5 操作指导/排错、R6 系统集成、R7 项目验收。支持按需阅读 `references/`、复用 `assets/`、执行 `scripts/` 静态检查。学习从 A01 开始；具备基础后进入 G01–G07；业务使用者可优先 A01/C01/B04，运维优先 E02/E03/G05/G06/G07。参考项目采用专有许可，本仓库只借鉴工作流组织方式，不直接移植其文档、SQL 或脚本；以本项目 11.5.17、CPT/FVS、MySQL 与 DBeaver 为准。
+
+[企业项目任务书](projects/retail-operations.md) · [工作台使用说明](workbench/README.md) · [数据资产卡](assets/data-asset-card.md) · [口径确认单](assets/metric-contract.md) · [交付清单](assets/delivery-checklist.md)
+
+可选检查（Node 18+，无需安装 npm 依赖）：`node tests/check.js`、`node scripts/check-sql.js assets/dataset-example.sql`、`node scripts/check-js.js assets/control-event.js`。这些均不是实机验收。
 
 ## 新增：企业经营数据包（DBeaver 一键导入）
 
@@ -59,6 +69,12 @@ python -m http.server 8765 --bind 127.0.0.1
 ```text
 FineReport/
   AGENTS.md             Agent 教学协议
+  SKILL.md              按需加载的开发工作台入口
+  references/           开发与排错手册
+  workbench/sql/        元数据、分析与业务验收 SQL
+  assets/               可复用交付模板
+  projects/             企业项目任务书
+  scripts/              可选静态检查
   README.md             启动说明
   COURSE_INDEX.md       章节目录
   index.html            本地网页入口

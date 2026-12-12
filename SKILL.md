@@ -8,7 +8,7 @@ metadata:
 # FineReport Academy 工作台
 
 ## 入口
-先读 AGENTS.md、VERSION_11.5.17.md 和 COURSE_INDEX.md。默认 Windows + DBeaver Community + MySQL + FineReport 11.5.17。教学使用基础库 biz_report_training；G01–G07 使用企业库 biz_report_lab。新建看板为 FVS（核对 FineVis 插件和许可），旧 FRM 仅维护。不得把两个库的字段互换。已有环境不重复安装。
+先读 AGENTS.md、VERSION_11.5.17.md 和 COURSE_INDEX.md。默认 Windows + DBeaver Community + MySQL + FineReport 11.5.17。教学使用基础库 biz_report_training；G01/G02/G04/G07 使用企业库 biz_report_lab，G03 使用基础库，G05/G06 按任务确认。新建看板为 FVS（核对 FineVis 插件和许可），旧 FRM 仅维护。不得把两个库的字段互换。已有环境不重复安装。
 
 按用户任务选一条主路线；需要时串联，不要一次读完全部资料。先说明模板类型、数据库、实际版本、需求口径和交付目标；尚未确定的业务规则明确列为待确认。
 

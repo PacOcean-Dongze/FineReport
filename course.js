@@ -696,7 +696,7 @@ window.FINEREPORT_COURSE = [
     "goal": "区分公式、SQL 和 JavaScript，能为 CPT 参数控件配置编辑后事件并用 F12 验证实际返回值。",
     "concept": "SQL 在数据库执行，公式在报表引擎计算，JS 控件事件在浏览器执行。CPT 事件与 FVS 事件 API 不一定相同；优先原生数据字典联动，只有原生功能不足才加 JS。不能把 FR.* 或 this.getValue() 放进 SQL 或公式栏。",
     "steps": [
-      "复制 C01_filter.cpt 为 G03_event.cpt，确认 store 下拉框实际值为 S001、显示值为门店名称；先不写 JS，确保查询成功。",
+      "使用基础库 biz_report_training，复制 C01_filter.cpt 为 G03_event.cpt，确认 store 下拉框实际值为 S001、显示值为门店名称；先不写 JS，确保查询成功。",
       "选中参数面板的 store 下拉框，在控件属性的事件设置中新增「编辑后」。实际事件选项以当前控件为准；不要在单元格公式编辑器里粘贴。",
       "打开 assets/control-event.js，将其中事件函数体复制到编辑后事件的 JavaScript 编辑区（不包含外层函数）。它使用官方获取当前控件的 this.getValue()，只在控制台输出当前模拟门店编码，不改数据库、不调用外部网络。",
       "分页预览，打开浏览器 F12 → Console，切换 S001 到 S002；确认日志显示实际值 S002，点击查询后报表显示600/900/500。若没触发，确认事件位置、控件名、预览模式和是否真的发生编辑。",

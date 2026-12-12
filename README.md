@@ -39,7 +39,6 @@ python -m http.server 8765 --bind 127.0.0.1
 | D 看板 | [D01](lessons/D01.md) · [D02](lessons/D02.md) | 图表、FVS、组件联动 |
 | E 交付 | [E01](lessons/E01.md) · [E02](lessons/E02.md) · [E03](lessons/E03.md) | 填报、部署、权限、调度和性能 |
 | F 实战 | [F01](lessons/F01.md) · [F02](lessons/F02.md) | 完整项目、毕业考核 |
-
 | G 企业开发工作台 | [G01](lessons/G01.md) · [G02](lessons/G02.md) · [G03](lessons/G03.md) · [G04](lessons/G04.md) · [G05](lessons/G05.md) · [G06](lessons/G06.md) · [G07](lessons/G07.md) | 数据库认知、高级 SQL、JS、企业项目、集成、排错、交付 |
 
 24 章均有目标、原理、详细操作、验收、练习、参考答案、测验、排错与参考文档。网页可检索章节、记录完成进度与笔记、上一章/下一章、复制 SQL、展开答案及导出学习记录，还有多选查询模拟实验。模拟器不连接数据库、不生成实际 CPT。
@@ -50,7 +49,7 @@ python -m http.server 8765 --bind 127.0.0.1
 
 [企业项目任务书](projects/retail-operations.md) · [工作台使用说明](workbench/README.md) · [数据资产卡](assets/data-asset-card.md) · [口径确认单](assets/metric-contract.md) · [交付清单](assets/delivery-checklist.md)
 
-可选检查（Node 18+，无需安装 npm 依赖）：`node tests/check.js`、`node scripts/check-sql.js assets/dataset-example.sql`、`node scripts/check-js.js assets/control-event.js`。这些均不是实机验收。
+可选检查（Node 18+，无需安装 npm 依赖）：`node tests/check.js`、`node tests/workbench-check.js`、`node scripts/check-sql.js assets/dataset-example.sql`、`node scripts/check-js.js assets/control-event.js`。这些均不是实机验收。
 
 ## 新增：企业经营数据包（DBeaver 一键导入）
 

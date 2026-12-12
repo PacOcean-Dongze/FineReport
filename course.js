@@ -5,9 +5,10 @@ window.FINEREPORT_COURSE = [
     "group": "A · 入门与环境",
     "title": "认识 FineReport 与第一张报表",
     "time": 35,
-    "goal": "认识设计器、报表服务器、浏览器与数据库的关系；独立保存并预览一张 CPT。",
-    "concept": "FineReport 是报表开发工具，不是数据库。设计器负责制作模板；报表引擎负责取数、计算、渲染；浏览器负责使用。普通报表 CPT 适合表格、打印与填报；决策报表 FRM 适合组件式看板。服务器数据集是可复用的查询定义，不是数据库中的新表。",
+    "goal": "理解 DBeaver、MySQL、FineReport 的分工，认识数据流，独立制作并预览第一张 CPT。",
+    "concept": "MySQL Server 是实际存储数据和执行 SQL 的数据库服务；DBeaver Community 是数据库客户端，用于连接 MySQL、查看表结构、编写 SQL 和校验结果；FineReport 是独立连接 MySQL 的报表开发平台。开发流程：DBeaver 编写 SQL → MySQL 执行并返回结果 → 将验证过的 SQL 配置到 FineReport 数据集 → 设计器排版 → 浏览器预览和交付。DBeaver 并不转发数据，关闭它不影响正常连接 MySQL 的报表。CPT 适合普通报表和填报；FRM 适合组件式看板；服务器数据集是可复用的查询定义，不是 MySQL 新表。",
     "steps": [
+      "准备 Windows、MySQL Server、DBeaver Community 与 FineReport 本地设计器，已安装的软件无需重复安装。A02 详细讲解连接和初始化练习库，本章先做不依赖数据库的静态报表。",
       "从帆软官方渠道下载安装与你环境匹配的 FineReport 11.x 设计器，启动后先记录帮助/关于中的版本和 JAR 日期；不需要连接公司系统。",
       "在设计器菜单栏点击 文件 → 新建普通报表。认识左下数据集区、中间单元格网格、右侧单元格属性、上方工具栏。",
       "在 A1 输入 门店经营日报，在 A2 输入 门店，B2 输入 销售额，A3 输入 示例门店，B3 输入 1000（数字，不是带元字的文本）。",
@@ -30,41 +31,49 @@ window.FINEREPORT_COURSE = [
     ],
     "trouble": "浏览器无法打开：先确认本地引擎启动、端口没有冲突，查看设计器预览日志。菜单名称因版本略有差异；提供截图给 Agent，而不是猜按钮。",
     "refs": [
-      "https://help.fanruan.com/finereport/doc-view-72.html"
+      "https://help.fanruan.com/finereport/doc-view-72.html",
+      "https://dbeaver.com/docs/dbeaver/Database-driver-MySQL/"
     ]
   },
   {
     "id": "A02",
     "group": "A · 入门与环境",
-    "title": "安装练习库：MySQL 与 Navicat",
-    "time": 50,
-    "goal": "创建独立的模拟经营数据库，读懂表、字段、主键、外键和视图。",
-    "concept": "本课程统一使用 biz_report_training，与已有 biz_report 完全隔离。dim_store 一行一个门店；fact_order 一行一个订单；fact_daily_target 一行一个日期和门店；v_daily_store_sales 一行一个日期和门店。粒度决定能否安全求和。",
+    "title": "DBeaver + MySQL：安装、连接与导入练习库",
+    "time": 75,
+    "goal": "从零完成本地 MySQL 服务检查、DBeaver 驱动与连接配置、SQL 文件导入、表和视图查看及对账。",
+    "concept": "MySQL Server 保存数据并运行 SQL，DBeaver Community 仅是客户端，不能替代数据库服务。Host 是服务器地址，Port 是监听端口，Database 是库名，Username/Password 是 MySQL 凭据。先连接服务器，再创建独立的 biz_report_training，不使用原有 biz_report。Database Navigator 是对象树，SQL Editor 是 SQL 编辑器，Results 是结果区。表保存记录，视图保存查询定义；主键唯一标识行，外键关联其他表；日报视图一行是日期×门店。",
     "steps": [
-      "安装并启动本地 MySQL（课程 SQL 面向 MySQL 8.x 常见语法，其他版本需自行核验）；打开 Navicat 或 MySQL 客户端。",
-      "用具备创建库权限的本地账号连接 127.0.0.1，端口以实际配置为准（常见 3306）。Navicat 连接成功后，打开仓库 sql/01_init.sql，在本地执行整个脚本。脚本只建立练习库，不删除已有数据库；已有同名且结构不同时停止并检查。",
-      "刷新数据库树，找到 biz_report_training → 表、视图。打开 dim_store，观察 store_id 与 store_name；查看 fact_order 的 order_id、order_date、net_amount、cost_amount。",
-      "新建查询窗口，逐条执行下方验证 SQL。SHOW TABLES 同时列出表和视图；SELECT COUNT(*) 数行；SUM 汇总金额。",
-      "建议在本地由管理员建立单独的只读报表账户（仅授权此练习库 SELECT），连接 FineReport 时使用它，不把密码写入仓库。后续填报另设限定写权限的测试账号。",
-      "记录数据库版本、端口、库名及验证结果（不要记录密码）。若数据不符，检查当前库与脚本是否执行完整。"
+      "在 Windows 按 Win+R，输入 services.msc，找到实际安装的 MySQL 服务，确认正在运行。已安装则不必重装；未安装时从 MySQL 官方下载 Community Server 并按安装向导创建本地实例，记录真实端口（常见3306）和个人本地管理员凭据。mysql --version 只检查客户端版本，不代表服务在运行。课程按 MySQL 8.x 常见语法编写，其他版本需验证。",
+      "从 https://dbeaver.io/download/ 下载 DBeaver Community Windows 版，安装并启动。认识左侧 Database Navigator（数据库导航器）、中间 SQL Editor、下方 Results。导航器未显示时通过 Window → Show View 找到 Database Navigator。",
+      "点击 Database → New Database Connection（或左上角插头加号），搜索并选择 MySQL → Next。Host 填 127.0.0.1，Port 填实际端口，Database 首次留空（练习库尚未建立），用户名与密码使用本地有建库权限的账号。点击 Test Connection；若首次提示下载 JDBC 驱动，点击 Download，成功后 Finish。不要向 Agent 发送密码。",
+      "在左侧右键刚创建的本地连接 → SQL Editor → New SQL Script（也可用主菜单 SQL Editor → New SQL Editor）。确认编辑器绑定本地 MySQL。逐条执行 SELECT VERSION(), @@port, DATABASE(); 和 SHOW DATABASES LIKE 'biz_report_training';，光标位于语句内按 Ctrl+Enter。未选库时 DATABASE() 为 NULL 正常；若练习库已存在且来源不明，停止初始化。",
+      "用 UTF-8 文本编辑器打开仓库 sql/01_init.sql，复制完整脚本到 DBeaver 空白 SQL 编辑器（或用 DBeaver 导入 SQL 脚本功能）。确认本地连接、清除局部选区，选择 SQL Editor → Execute SQL Script 或按 Alt+X。Ctrl+Enter 仅执行当前或选中语句，不可代替完整初始化。查看执行日志，若有错误先定位；MySQL DDL 可能隐式提交，不要假定回滚恢复全部结构。",
+      "右键本地连接 → Refresh，展开 Databases（也可能显示 Schemas 或直接显示库名）→ biz_report_training → Tables / Views。应有 dim_store、fact_order、fact_daily_target、lab_feedback 四张表，以及 v_daily_store_sales、v_monthly_store_pnl、v_order_detail 三个视图。双击表，查看 Properties/Columns 与 Data；双击视图查看定义和数据。只显示一个库时检查连接的默认 Database 和 Show all databases（如可用）。",
+      "新建 SQL 编辑器，选择 biz_report_training 为活动库，或先单独执行 USE biz_report_training;。然后逐条执行本章 SQL，检查下方结果网格；也可以打开 sql/02_verify.sql 后按 Alt+X 完整执行。核对3门店、16订单、9日报行、销售6000、目标6400、毛利2400、达成率0.9375。保存 SQL 和脱敏结果截图。",
+      "初始化用有建库权限的本地账号。完成后请管理员单独创建只读报表账户，授予练习库必需 SELECT 权限，用于 FineReport JDBC 连接；填报另设限定写权限账号。记录三个软件版本、真实端口及库名，不记录密码。"
     ],
-    "sql": "USE biz_report_training;\nSHOW TABLES;\nSELECT COUNT(*) AS stores FROM dim_store;\nSELECT COUNT(*) AS orders, SUM(net_amount) AS sales FROM fact_order;\nSELECT COUNT(*) AS daily_rows, SUM(net_amount) AS sales, SUM(target_amount) AS target FROM v_daily_store_sales;",
-    "expected": "初始数据：3 家门店、16 条订单、9 条日报记录；销售 6000，目标 6400。",
-    "exercise": "找到一条订单并指出它属于哪个门店；用 SELECT DATABASE() 确认当前库。",
-    "answer": "例如 O001 属于 S001，执行 SELECT * FROM fact_order WHERE order_id='O001'; 再执行 SELECT DATABASE(); 应返回 biz_report_training。",
+    "sql": "-- 在 DBeaver 逐条执行（Ctrl+Enter）\nSELECT VERSION() AS mysql_version, @@port AS mysql_port, DATABASE() AS current_database;\nSHOW DATABASES LIKE 'biz_report_training';\n-- 初始化后再执行以下语句\nUSE biz_report_training;\nSELECT DATABASE() AS current_database;\nSHOW FULL TABLES;\nDESCRIBE fact_order;\nSELECT * FROM dim_store ORDER BY store_id;\nSELECT COUNT(*) AS stores FROM dim_store;\nSELECT COUNT(*) AS orders, SUM(net_amount) AS sales FROM fact_order;\nSELECT COUNT(*) AS daily_rows, SUM(net_amount) AS sales, SUM(target_amount) AS target, SUM(net_amount)/NULLIF(SUM(target_amount),0) AS rate, SUM(gross_profit) AS profit FROM v_daily_store_sales;",
+    "expected": "连接测试成功；导航器有4张表和3个视图；SELECT DATABASE() 返回 biz_report_training；3门店、16订单、9日报行、销售6000、目标6400、毛利2400、达成率0.9375。",
+    "exercise": "在 DBeaver 独立新建脚本，查询当前库、O001订单及三家门店名称，说明 Ctrl+Enter 与 Alt+X 的区别。",
+    "answer": "先执行 USE biz_report_training;，再执行 SELECT DATABASE();、SELECT * FROM fact_order WHERE order_id='O001';、SELECT store_id,store_name FROM dim_store ORDER BY store_id;。O001 属于 S001。Ctrl+Enter 执行当前/选中语句，Alt+X 执行全部脚本（有选区时执行选中脚本）。",
     "quiz": [
-      "日报视图中的一行代表什么？",
+      "如何执行包含建表、插入、建视图等多条语句的初始化文件？",
       [
-        "一个顾客",
-        "一个日期和一家门店",
-        "一个城市"
+        "只在第一条语句上按 Ctrl+Enter",
+        "核对连接并清除选区后按 Alt+X",
+        "粘贴到 FineReport 单元格"
       ],
       1,
-      "该视图是日期×门店粒度，订单汇总后再连接目标。"
+      "Alt+X 执行脚本，Ctrl+Enter 执行当前/选中语句。始终先核对本地练习连接。"
     ],
-    "trouble": "Access denied：检查账号权限；连接超时：确认 MySQL 服务与端口；找不到视图：刷新树并执行 SHOW FULL TABLES。不要在公司数据库运行初始化脚本。",
+    "trouble": "Connection refused / Communications link failure：检查 MySQL 服务和端口；Access denied：检查凭据及授权；驱动下载失败：检查网络及 Database → Driver Manager 中的 MySQL 官方兼容驱动；Unknown database：首次连接 Database 留空；No database selected：执行 USE biz_report_training;；找不到视图：展开 Views 并刷新，执行 SHOW FULL TABLES；导入不完整：核对执行日志和 Alt+X/选区。不要为解决错误关闭 TLS、绕过认证或扩大生产权限。",
     "refs": [
-      "https://help.fanruan.com/finereport/doc-view-100.html"
+      "https://dbeaver.io/download/",
+      "https://dev.mysql.com/downloads/mysql/",
+      "https://dbeaver.com/docs/dbeaver/Database-driver-MySQL/",
+      "https://dbeaver.com/docs/dbeaver/Create-Connection/",
+      "https://dbeaver.com/docs/dbeaver/SQL-Execution/",
+      "https://dbeaver.com/docs/dbeaver/Database-Navigator/"
     ]
   },
   {
@@ -72,15 +81,16 @@ window.FINEREPORT_COURSE = [
     "group": "A · 入门与环境",
     "title": "SQL 零基础：筛选、排序、聚合与连接",
     "time": 70,
-    "goal": "能在 Navicat 自行写出取数 SQL，并核对业务口径。",
+    "goal": "能在 DBeaver 自行写出取数 SQL，并核对业务口径。",
     "concept": "SELECT 选择列，FROM 指定来源，WHERE 过滤明细，GROUP BY 划分统计粒度，SUM/COUNT 聚合，HAVING 过滤分组，ORDER BY 排序。JOIN 根据键关联；先想清楚一对多，再连接，避免目标金额重复。",
     "steps": [
-      "在 Navicat 新建查询，先执行第一条 SELECT。星号适合探索，生产报表明确列名。LIMIT 用于查看少量样本。",
+      "在 DBeaver 右键本地连接 → SQL Editor → New SQL Script，确认编辑器绑定本地 MySQL。先执行 USE biz_report_training;，再将光标置于第一条 SELECT 内按 Ctrl+Enter，观察下方 Results。星号适合探索，生产报表明确列名；LIMIT 用于少量样本。",
       "执行第二条，理解日期区间用 >= 起始日 和 < 结束日下一天；即便以后字段改为 DATETIME，也不会遗漏结束日夜间订单。",
       "执行第三条，按 store_id 汇总，ORDER BY sales DESC 从高到低；对照 S001=3000、S002=2000、S003=1000。",
       "执行第四条，LEFT JOIN 把名称加到订单；核对连接前后订单行数，应均为16。连接键是 store_id，不是名称。",
       "执行最后一条查询，先汇总销售与目标，再计算达成率。NULLIF 防止除零；比率保持 0~1 的小数，用 FineReport 的百分比格式显示。",
-      "尝试把日期改成 2026-10-02，检查结果总额为 2300。注意不能直接平均各门店达成率，也不能用订单明细直接连接每日目标后 SUM 目标。"
+      "尝试把日期改成 2026-10-02，检查结果总额为 2300。注意不能直接平均各门店达成率，也不能用订单明细直接连接每日目标后 SUM 目标。",
+      "按 Ctrl+S 保存 SQL 文件（如 A03_practice.sql）。在结果网格核对列名、行数与金额；需要导出时可用结果网格 Export Data，选择 CSV 等可用格式并核对编码、小数精度。"
     ],
     "sql": "SELECT * FROM fact_order LIMIT 5;\nSELECT order_id,store_id,net_amount FROM fact_order WHERE order_date >= '2026-10-01' AND order_date < '2026-10-04' ORDER BY net_amount DESC;\nSELECT store_id,SUM(net_amount) AS sales FROM fact_order GROUP BY store_id ORDER BY sales DESC;\nSELECT o.order_id,s.store_name,o.net_amount FROM fact_order o LEFT JOIN dim_store s ON o.store_id=s.store_id;\nSELECT SUM(net_amount) AS sales,SUM(target_amount) AS target,SUM(net_amount)/NULLIF(SUM(target_amount),0) AS achieve_rate FROM v_daily_store_sales;",
     "expected": "总销售 6000 / 总目标 6400 = 93.75%；连接后 16 行。",
@@ -97,7 +107,10 @@ window.FINEREPORT_COURSE = [
       "比率是非可加指标，必须按汇总后的分子分母计算。"
     ],
     "trouble": "ONLY_FULL_GROUP_BY 报错：SELECT 中非聚合字段应在 GROUP BY 中；出现重复行：检查连接键和右表唯一性。",
-    "refs": []
+    "refs": [
+      "https://dbeaver.com/docs/dbeaver/SQL-Editor/",
+      "https://dbeaver.com/docs/dbeaver/SQL-Execution/"
+    ]
   },
   {
     "id": "B01",
@@ -105,14 +118,16 @@ window.FINEREPORT_COURSE = [
     "title": "数据连接与服务器数据集",
     "time": 55,
     "goal": "使用本地设计器创建 JDBC 连接、服务器数据集与模板数据集。",
-    "concept": "连接回答去哪取数据；数据集回答取哪些字段和记录。服务器数据集在当前工程内可复用；模板数据集属于当前模板。两者都不是 MySQL 视图。",
+    "concept": "连接回答去哪取数据；数据集回答取哪些字段和记录。服务器数据集在当前工程内可复用；模板数据集属于当前模板。两者都不是 MySQL 视图。 DBeaver 和 FineReport 分别通过 JDBC 直接连接同一 MySQL；DBeaver 保存的连接不会自动出现在 FineReport 中，也无需导出 Excel 才能做报表。",
     "steps": [
+      "在 DBeaver 选择练习库 SQL 编辑器，按 Ctrl+Enter 执行 SELECT @@port, DATABASE(); 确认实例及库，再执行本章 SQL，核对9行。记录真实主机、端口、库名及字段；两个客户端的连接和驱动配置相互独立。",
       "打开设计器 → 服务器 → 定义数据连接，点击新增 → JDBC，类型 MySQL，连接名称填 training_mysql。",
       "URL 填 jdbc:mysql://127.0.0.1:3306/biz_report_training（3306 替换为真实端口）；驱动使用版本自带且兼容的 MySQL 驱动，现代驱动类常见 com.mysql.cj.jdbc.Driver。输入本地报表只读账号密码，点击测试连接，成功后保存。",
       "进入 服务器 → 服务器数据集（部分版本叫定义服务器数据集/管理服务器数据集），新增 数据库查询，命名 ds_daily，数据连接选择 training_mysql，粘贴下方 SQL。点击预览，确认九行及字段。保存。",
       "新建普通报表，在数据集面板切换到 服务器数据集 标签，找到 ds_daily 并展开字段。若没有出现，刷新或确认当前工作目录是否为刚才定义数据集的工程。",
       "再在 模板数据集 标签下点击 + → 数据库查询，命名 ds_local，选择同一连接，使用同一 SQL 预览；观察切换另一个 CPT 时 ds_local 不存在，但 ds_daily 可复用。",
-      "保存 B01_data.cpt。把 store_name、net_amount 分别拖到 A2、B2，并在 A1/B1 写表头；先做基础预览，下一章统一配置扩展和列表。"
+      "保存 B01_data.cpt。把 store_name、net_amount 分别拖到 A2、B2，并在 A1/B1 写表头；先做基础预览，下一章统一配置扩展和列表。",
+      "把 FineReport 数据集预览与 DBeaver 的同一 SQL 结果逐列比对（日期、门店、销售、达成率）。确认9行后可关闭 DBeaver，只要 MySQL 正常运行且 FineReport 独立连接可用，报表仍可查询。"
     ],
     "sql": "SELECT d,city,store_id,store_name,net_amount,target_amount,achieve_rate,order_cnt,gross_profit FROM v_daily_store_sales ORDER BY d,store_id;",
     "expected": "连接测试成功；服务器数据集 9 行；换模板仍能找到 ds_daily。",
@@ -128,7 +143,7 @@ window.FINEREPORT_COURSE = [
       0,
       "服务器数据集可跨模板复用；数据库视图是另一层的数据复用方式。"
     ],
-    "trouble": "No suitable driver：核对 JDBC 驱动和设计器 JAR；Unknown database：核对库名；找不到服务器数据集：检查本地/远程工作目录。WebReport 的 HTTP 端口不是 MySQL 端口。",
+    "trouble": "No suitable driver：核对 JDBC 驱动和设计器 JAR；Unknown database：核对库名；找不到服务器数据集：检查本地/远程工作目录。WebReport 的 HTTP 端口不是 MySQL 端口。 DBeaver 可查而 FineReport 不可查：核对两者 host、port、database、用户授权、驱动和 FineReport 本地/远程运行位置。",
     "refs": [
       "https://help.fanruan.com/finereport/doc-view-106.html",
       "https://help.fanruan.com/finereport/doc-view-2560.html"
@@ -147,7 +162,7 @@ window.FINEREPORT_COURSE = [
       "依次检查 B3:H3 数据列均为列表，左父格为同一行的上一格或按当前版本自动父格链设置，确保它们共享 A3 的明细上下文；不要让多个独立纵向扩展列彼此产生笛卡尔积。",
       "分页预览，重点核对同一天是否出现三家店、每个日期是否共三行，合计 9 行。若父格链在当前版本产生异常，改用唯一明细键（CONCAT(d,store_id) 作为额外字段并绑定首列）再绑定其余字段。",
       "选 A3，检查日期格式 yyyy-MM-dd；调整 E/F 列宽。保存 B02_daily.cpt。",
-      "对照 Navicat 按日期和门店排序的结果，抽查 10月1日 S001=1000、10月3日 S003=0（不是缺行）。"
+      "对照 DBeaver 按日期和门店排序的结果，抽查 10月1日 S001=1000、10月3日 S003=0（不是缺行）。"
     ],
     "sql": "SELECT d,store_id,store_name,net_amount FROM v_daily_store_sales ORDER BY d,store_id;",
     "expected": "9 条数据，每条与 SQL 记录一致，不重复、不丢失。",
@@ -242,7 +257,7 @@ window.FINEREPORT_COURSE = [
     "title": "日期参数、查询按钮与单选下拉框",
     "time": 70,
     "goal": "用浏览器参数查询指定日期和门店，理解参数替换过程。",
-    "concept": "数据集参数在 SQL 中使用 ${参数名}，FineReport 先替换后送数据库。Navicat 不认识该占位符。控件名称必须与参数一致；数据字典区分显示值与实际值。课程仅在隔离只读环境演示替换语法，生产必须采用安全校验和授权。",
+    "concept": "数据集参数在 SQL 中使用 ${参数名}，FineReport 先替换后送数据库。DBeaver 的变量/参数机制与 FineReport 不同；在 DBeaver 验证前必须将占位符手动替换为实际值。控件名称必须与参数一致；数据字典区分显示值与实际值。课程仅在隔离只读环境演示替换语法，生产必须采用安全校验和授权。",
     "steps": [
       "复制 B04_format.cpt 为 C01_filter.cpt。在模板数据集区新建 ds_filter，连接 training_mysql，粘贴下方 SQL；参数区识别 start_date、end_date、store。",
       "给参数默认值 2026-10-01、2026-10-03、S001；测试数据集预览应三行。重新将 A3:H3 绑定 ds_filter 对应字段（日期、城市、编码、名称、销售、目标、达成、订单）。",
@@ -254,7 +269,7 @@ window.FINEREPORT_COURSE = [
     "sql": "SELECT d,city,store_id,store_name,net_amount,target_amount,achieve_rate,order_cnt FROM v_daily_store_sales\nWHERE d >= '${start_date}' AND d < DATE_ADD('${end_date}', INTERVAL 1 DAY)\nAND store_id = '${store}'\nORDER BY d,store_id;",
     "expected": "S002 10月2~3日两行，销售总额1400；参数名不匹配时不得靠硬编码掩盖。",
     "exercise": "改为 S001 的 10月1~2日，预测并核验合计。",
-    "answer": "应有2行：1000、800，合计1800。Navicat 验证时把占位符替换为实际日期和 S001。",
+    "answer": "应有2行：1000、800，合计1800。DBeaver 验证时把占位符替换为实际日期和 S001。",
     "quiz": [
       "下拉框显示门店名但 SQL 按编码筛选，实际值应设什么？",
       [
@@ -284,7 +299,8 @@ window.FINEREPORT_COURSE = [
       "在下拉复选框属性中选择返回值类型 字符串，分隔符为英文逗号 ,（不要加引号）；默认 S001。选中 S001/S002 时，参数应返回 S001,S002。",
       "创建/改用 ds_multi（第二条 SQL），参数 city、stores、start_date、end_date 默认设 郑州、S001,S002、2026-10-01、2026-10-03。先预览6行，再重新绑定 A3:H3 到 ds_multi 对应字段。",
       "参数字典引用 city 后通常随前置控件改变而刷新；若当前版本未刷新，核对控件联动配置及数据集参数默认/传值。切换洛阳时清空原 stores 选择、重新选择 S003；查询应仅3行。",
-      "验证空选择、单选、多选与切换城市：空选0行；郑州两店6行、销售5000；洛阳S003三行销售1000。即使旧门店值未清空，主 SQL city 条件也阻止不一致组合。生产另加服务端授权、值白名单、输入长度限制和 SQL 防注入。"
+      "验证空选择、单选、多选与切换城市：空选0行；郑州两店6行、销售5000；洛阳S003三行销售1000。即使旧门店值未清空，主 SQL city 条件也阻止不一致组合。生产另加服务端授权、值白名单、输入长度限制和 SQL 防注入。",
+      "在 DBeaver 核验多选时，先将 FineReport 参数替换为真实值（如 city='郑州'、FIND_IN_SET(store_id,'S001,S002')>0 和起止日期），再执行 SQL，与数据集和浏览器结果比较。"
     ],
     "sql": "-- ds_city_stores\nSELECT store_id,store_name FROM dim_store WHERE city='${city}' ORDER BY store_id;\n-- ds_multi（分别创建两个数据集，不要一次粘贴两条）\nSELECT d,city,store_id,store_name,net_amount,target_amount,achieve_rate,order_cnt FROM v_daily_store_sales\nWHERE d >= '${start_date}' AND d < DATE_ADD('${end_date}', INTERVAL 1 DAY)\nAND city='${city}' AND FIND_IN_SET(store_id,'${stores}') > 0\nORDER BY d,store_id;",
     "expected": "郑州双选6行5000；洛阳单选3行1000；清空0行；下拉选项随城市更新。",
@@ -320,9 +336,10 @@ window.FINEREPORT_COURSE = [
       "复制 B03_month.cpt 为 C03_summary.cpt；确保 ds_month 包含 store_id 与 store_name。将 store_id 放 A3，名称 B3，销售 C3，目标 D3，达成 E3，毛利 F3，保持列表对应。",
       "选择 B3 → 右侧 超级链接 → 新增 → 网络报表，目标选择 training/C03_orders.cpt。添加参数 store，值使用公式 =A3（引用当前扩展行编码），打开方式新窗口或当前标签。",
       "分页预览，点击第一家门店，核对目标6条订单合计3000；点击 S003 对应4条订单合计1000。确认不是所有行都跳到同一家。",
-      "验证异常和权限：不存在的门店编码返回空；生产端目标模板必须独立校验用户是否可访问门店，不能仅隐藏链接。保存两张模板并记录路径。"
+      "验证异常和权限：不存在的门店编码返回空；生产端目标模板必须独立校验用户是否可访问门店，不能仅隐藏链接。保存两张模板并记录路径。",
+      "DBeaver 中只运行核验查询，或将目标 SQL 的 FineReport 参数替换为实际门店编码（如 S001）后再运行。不要将两段 SQL 一起粘贴到 FineReport 同一个数据集。"
     ],
-    "sql": "SELECT order_id,order_date,store_id,net_amount,cost_amount FROM fact_order WHERE store_id='${store}' AND order_date >= '2026-10-01' AND order_date < '2026-10-04' ORDER BY order_date,order_id;\n-- Navicat 核验\nSELECT store_id,COUNT(*) orders,SUM(net_amount) sales FROM fact_order GROUP BY store_id;",
+    "sql": "SELECT order_id,order_date,store_id,net_amount,cost_amount FROM fact_order WHERE store_id='${store}' AND order_date >= '2026-10-01' AND order_date < '2026-10-04' ORDER BY order_date,order_id;\n-- DBeaver 核验\nSELECT store_id,COUNT(*) orders,SUM(net_amount) sales FROM fact_order GROUP BY store_id;",
     "expected": "S001 6单/3000，S002 6单/2000，S003 4单/1000。",
     "exercise": "将固定日期范围改为传递 start_date/end_date，说明源报表与目标报表各需做什么。",
     "answer": "源和目标均定义同名日期参数，源链接参数中追加日期值，目标 SQL 使用日期上下界，测试两个不同区间。",
@@ -422,7 +439,7 @@ window.FINEREPORT_COURSE = [
       "选 A3 在右侧 控件设置 加文本控件；B3 下拉框，字典 ds_stores（编码为实际值）；C3 数字控件限制1~5；D3 文本控件限长200。",
       "模板 → 报表填报属性 → 提交 → 新增内置SQL，选择 training_write、表 lab_feedback，绑定 feedback_id=A3、store_id=B3、score=C3、note=D3，标记 feedback_id 为主键，使用按主键新增/更新的模式（名称依版本）；禁止删除。",
       "数据校验设置中添加必填、评分区间、编号格式及备注长度条件；数据库也有外键、CHECK 和长度约束。填报预览，确认工具栏有提交/插入记录；若缺失，检查模板 Web 属性中的填报工具栏。",
-      "先修改 F001 评分为4、备注为 已回访，再插入 F002/S002/5/测试。点击提交后在 Navicat 执行查询核验；测试评分6应拒绝。记录测试数据和恢复方法（管理员在本地将 F001 恢复，删除本次 F002；不要在生产执行）。"
+      "先修改 F001 评分为4、备注为 已回访，再插入 F002/S002/5/测试。点击提交后在 DBeaver 执行查询核验；测试评分6应拒绝。记录测试数据和恢复方法（管理员在本地将 F001 恢复，删除本次 F002；不要在生产执行）。"
     ],
     "sql": "SELECT feedback_id,store_id,score,note FROM lab_feedback ORDER BY feedback_id;",
     "expected": "初始 F001；提交后 F001=4，F002=5；非法评分不写入。其他销售表仍16单。",
@@ -491,7 +508,7 @@ window.FINEREPORT_COURSE = [
       "先设置固定测试日期 2026-10-01 至 2026-10-03、store=S001，配置生成 Excel 到受控测试目录；先手动运行一次，核对三日销售合计3000。",
       "再按实际业务配置每日指定时刻、服务器时区与上一业务日的参数表达式，表达式用界面提供的公式编辑器并验证实际传值；练习库只有三天，动态当天可能无数据，属预期。",
       "配置任务失败通知给测试接收者，避免发送至真实客户；检查执行记录、输出文件与数据。停用测试任务，防止长期产生垃圾文件。",
-      "在 Navicat 执行 EXPLAIN 下方查询，查看 type、key、rows。订单表已有 (order_date,store_id) 索引；小表优化器选全表扫描不一定是问题。数据量大时先测再调整索引。",
+      "在 DBeaver 执行 EXPLAIN 下方查询，查看 type、key、rows。订单表已有 (order_date,store_id) 索引；小表优化器选全表扫描不一定是问题。数据量大时先测再调整索引。",
       "在同参数下分别记录 SQL 耗时、报表预览耗时与导出耗时；检查重复数据集调用、大量扩展单元格、图表聚合与网络。日志需脱敏；不要随意提高内存或改生产索引。"
     ],
     "sql": "EXPLAIN SELECT order_id,store_id,net_amount FROM fact_order WHERE order_date >= '2026-10-01' AND order_date < '2026-10-04' AND store_id='S001';",
@@ -523,7 +540,7 @@ window.FINEREPORT_COURSE = [
     "steps": [
       "写需求：营运主管按日期、城市、多门店查询销售/目标/达成/订单数/毛利，支持明细钻取、导出和经营总览。仅用模拟库，不接生产。",
       "先画表头：A1:H1 标题；A2:H2 日期、城市、门店、销售、目标、达成、订单、毛利；A3:H3 数据行；另做按店月报与总计。定义达成率=销售/目标，毛利=销售-成本。",
-      "在 Navicat 独立编写日报、月报、订单、趋势、KPI 查询；核验9行、16单、6000/6400、93.75%、2400。每条 SQL 注释粒度与参数。",
+      "在 DBeaver 独立编写日报、月报、订单、趋势、KPI 查询；核验9行、16单、6000/6400、93.75%、2400。每条 SQL 注释粒度与参数。",
       "在设计器建或复用服务器数据集；参数化查询可使用模板数据集。完成 F01_daily.cpt、F01_month.cpt、F01_orders.cpt、F01_dashboard.frm，参照前章配置联动与格式，但先自行尝试。",
       "测试日期单日、多选、空选、零目标、无数据、错序、钻取、Excel/PDF、页面缩放；若有测试平台，做权限与调度验证。将截图与真实结果写入验收记录，不伪造成功。",
       "交付：保存模板、查询 SQL、指标字典、测试用例、版本/依赖说明、部署回滚说明；将本地训练文件与生产配置隔离。向 Agent 提交你的 SQL 和截图，让其按下方标准评审。"
@@ -555,7 +572,7 @@ window.FINEREPORT_COURSE = [
     "concept": "完成阅读不等于会做。以真实模板、查询结果和负向测试作为证据。学习新功能时先查官方版本对应帮助、复现最小例子、验证后再迁移。",
     "steps": [
       "闭卷60分钟：从空白 CPT 做一个指定门店及日期范围的查询报表，含数字/百分比格式、总计和导出。提交 SQL、模板和截图。",
-      "工单1：同一门店销售被重复计算。先在 Navicat 比较 JOIN 前后行数，再检查目标表粒度和报表父格。说明修复方式及对账结果。",
+      "工单1：同一门店销售被重复计算。先在 DBeaver 比较 JOIN 前后行数，再检查目标表粒度和报表父格。说明修复方式及对账结果。",
       "工单2：多选控制件只查出第一项。检查控件返回值、分隔符、字典实际值、参数名及主 SQL，分别测试单选和双选。",
       "工单3：本地报表正常、发布后打不开。检查部署路径、目标工程连接/数据集、版本/许可、角色权限和服务器日志，记录每次排查证据。",
       "按100分评估：需求与口径15，SQL及核验25，CPT布局及扩展15，参数/多选/钻取20，图表/交付10，权限/测试/说明15。缺关键证据不计对应项；80分且无重大数据/权限缺陷为课程建议合格线。",

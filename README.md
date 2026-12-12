@@ -1,6 +1,6 @@
 # FineReport Academy | 帆软零基础到独立开发
 
-面向第一次接触 FineReport、希望从 SQL 取数走到企业报表交付的学员。中文课程以 **FineReport 11.x 本地设计器 + MySQL + Navicat** 为基线，使用可复现的模拟门店经营数据。不是帆软官方项目。
+面向第一次接触 FineReport、希望从 SQL 取数走到企业报表交付的学员。中文课程以 **DBeaver Community + MySQL Server + FineReport 11.x 本地设计器** 为基线，使用可复现的模拟门店经营数据。不是帆软官方项目。
 
 ## 只给 Agent 一个链接即可开始
 
@@ -29,7 +29,7 @@ python -m http.server 8765 --bind 127.0.0.1
 
 | 阶段 | 章节 | 能力 |
 | --- | --- | --- |
-| A 入门 | [A01](lessons/A01.md) · [A02](lessons/A02.md) · [A03](lessons/A03.md) | 设计器、模拟库、SQL |
+| A 入门 | [A01](lessons/A01.md) · [A02](lessons/A02.md) · [A03](lessons/A03.md) | 三软件分工、DBeaver 连接与导入、SQL |
 | B 普通报表 | [B01](lessons/B01.md) · [B02](lessons/B02.md) · [B03](lessons/B03.md) · [B04](lessons/B04.md) | 服务器数据集、父子格、交叉表、公式与导出 |
 | C 参数 | [C01](lessons/C01.md) · [C02](lessons/C02.md) · [C03](lessons/C03.md) | 日期/下拉框、复选框、级联、钻取 |
 | D 看板 | [D01](lessons/D01.md) · [D02](lessons/D02.md) | 图表、FRM、组件联动 |
@@ -40,10 +40,10 @@ python -m http.server 8765 --bind 127.0.0.1
 
 ## 本地数据库实操
 
-1. 通过官方渠道安装合法的 FineReport 设计器，准备本地 MySQL 和 Navicat（或 MySQL 客户端）。
-2. 在 **本地练习实例** 用有建库权限的账户执行 [sql/01_init.sql](sql/01_init.sql)；它使用独立的 `biz_report_training`，不覆盖原有 `biz_report`。若已有同名非课程库，停止，先核对。
-3. 执行 [sql/02_verify.sql](sql/02_verify.sql)。初始值：3 门店、16 单、9 日报行、销售 6000、目标 6400、达成 93.75%、毛利 2400。
-4. 按 B01 在设计器建立 `training_mysql` 连接及服务器数据集；按 E01 单独配置仅测试表的写权限。不把任何账号密码写入仓库。
+1. 安装或复用 [MySQL Community Server](https://dev.mysql.com/downloads/mysql/)、[DBeaver Community](https://dbeaver.io/download/) 与合法 FineReport 设计器。MySQL 存储数据并执行 SQL；DBeaver 编写和验证 SQL；FineReport 独立连接 MySQL，不通过 DBeaver 转发。详见 [A02](lessons/A02.md)。
+2. 在 DBeaver 连接 **本地练习实例**（Host 127.0.0.1、实际 Port、Database 初次留空），用有建库权限的账户测试连接。将 [sql/01_init.sql](sql/01_init.sql) 完整载入 SQL 编辑器，清除选区并按 Alt+X 执行整个脚本；它使用独立的 `biz_report_training`，不覆盖原有 `biz_report`。若已有同名非课程库，停止，先核对。
+3. 刷新 Database Navigator，展开 biz_report_training 的 Tables / Views，执行 [sql/02_verify.sql](sql/02_verify.sql)。Alt+X 执行脚本，Ctrl+Enter 执行当前/选中语句。初始值：3 门店、16 单、9 日报行、销售 6000、目标 6400、达成 93.75%、毛利 2400。
+4. 先在 DBeaver 核验 SQL，再按 B01 在 FineReport 设计器独立建立 `training_mysql` 连接及服务器数据集；按 E01 单独配置仅测试表的写权限。不把任何账号密码写入仓库。
 5. 已有数据库可以另行适配，先核对表结构、粒度与字段；不要直接替换库名假定兼容。
 
 ## 文件结构
@@ -72,4 +72,4 @@ FineReport/
 - FineReport 版本、许可和界面可能不同；课程提供官方帮助参考。安装包、商业许可、实际 CPT/FRM 产物不随仓库分发。学习者需亲自在设计器操作并核对结果。网页进度只存浏览器，可手动导出/导入，不与 Agent 自动同步。
 - 可选检查：安装 Node 后运行 `node tests/check.js`。这是课程数据和模拟计算检查，不代替真实 MySQL/FineReport 验证。
 
-官方文档：[FineReport 帮助中心](https://help.fanruan.com/finereport/)。
+官方文档：[DBeaver MySQL 连接](https://dbeaver.com/docs/dbeaver/Database-driver-MySQL/) · [DBeaver SQL 执行](https://dbeaver.com/docs/dbeaver/SQL-Execution/) · [FineReport 帮助中心](https://help.fanruan.com/finereport/)。

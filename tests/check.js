@@ -17,3 +17,10 @@ assert.equal(queryRows("2026-10-03","2026-10-01","",["S001"]).length,0);
 assert.equal(totals(queryRows("2026-10-03","2026-10-03","洛阳",["S003"])).rate,null);
 assert.equal(totals(queryRows("2026-10-02","2026-10-03","郑州",["S002"])).sales,1400);
 console.log("OK: 17 chapters, unique IDs, lesson files, simulator totals, multi-select, empty and invalid-date cases.");
+
+// Ensure all learning surfaces use the selected client.
+const a02=course.find(l=>l.id==='A02');
+assert.match(a02.title,/DBeaver/);
+assert.ok(a02.steps.some(s=>s.includes('Alt+X')&&s.includes('Ctrl+Enter')));
+assert.ok(a02.steps.some(s=>s.includes('Test Connection')));
+for(const p of ['README.md','AGENTS.md','COURSE_INDEX.md','index.html','app.js','course.js',...course.map(l=>'lessons/'+l.id+'.md')])assert.ok(!/Navicat/i.test(fs.readFileSync(path.join(root,p),'utf8')),p+' contains outdated client');

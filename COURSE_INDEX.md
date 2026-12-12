@@ -1,7 +1,7 @@
 # FineReport Academy · 课程索引
 
 - A01 认识 FineReport 与第一张报表
-- A02 安装练习库：MySQL 与 Navicat
+- A02 DBeaver + MySQL：安装、连接与导入练习库
 - A03 SQL 零基础：筛选、排序、聚合与连接
 - B01 数据连接与服务器数据集
 - B02 明细表、扩展方向、父子格

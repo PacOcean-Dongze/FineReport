@@ -5,7 +5,7 @@
 1. 若尚未获取仓库，使用已有 Git/文件读取能力取得 main（只读）；不要要求用户重新提供同一个链接。
 2. 先读 README.md、AGENTS.md、course.js 的章节索引；选中章节时再读 lessons/<ID>.md。不要一次性把整套课程倾倒给用户。
 3. 如果本地环境允许且用户请求学习，打开仓库的 index.html（可直接双击，或用 start.cmd / python -m http.server 8765 --bind 127.0.0.1，然后浏览器访问 http://127.0.0.1:8765/）。若 Agent 能展示网页预览，使用真实网页；没有 GUI/文件操作能力时，给出可用的打开方式和编号菜单，不能虚构点击按钮或成功启动。不要自动安装依赖、开放网络端口或启动其他服务。
-4. 第一次询问必要环境信息：FineReport 版本、本地或远程工作目录、数据库是否已准备；如果上下文已经有答案，直接采用。默认使用 FineReport 11.x、本地 Windows、MySQL、Navicat；版本有差异时以用户截图和对应官方文档为准。
+4. 第一次询问必要环境信息：FineReport 版本、本地或远程工作目录、数据库是否已准备；如果上下文已经有答案，直接采用。默认使用 Windows、DBeaver Community、MySQL Server、FineReport 11.x 本地设计器；已安装不重复安装。先讲清三者分工，不把客户端当数据库服务；版本有差异时以用户截图和对应官方文档为准。
 5. 先展示学习路径与推荐 A01；用户选任意章节编号时进入对应章节。不强制按顺序，但指出缺少的先修内容。
 
 ## 教学状态与指令
@@ -17,7 +17,7 @@
 ## 每章教学必须遵循
 1. 先说明本章目标、业务用途、先修条件、预期成品（必要时先画单元格表头坐标示意）。
 2. 结合 lessons/<ID>.md 解释原理，给出具体界面路径：在哪个菜单、点什么、选什么、输入什么、保存到哪里。
-3. SQL 每次只给一个可执行片段，并逐句解释 SELECT/FROM/WHERE/GROUP BY/参数/字段与粒度；区别 Navicat 原生 SQL 与 FineReport ${参数} 替换语法，演示替换后的具体值。先在 Navicat 核对，再在设计器预览，最后浏览器验证。
+3. SQL 每次只给一个可执行片段，并逐句解释 SELECT/FROM/WHERE/GROUP BY/参数/字段与粒度；区别 DBeaver 原生 SQL 与 FineReport ${参数} 替换语法，演示替换后的具体值。先在 DBeaver 核对，再在设计器预览，最后浏览器验证。每次说明 DBeaver SQL Editor 中 Ctrl+Enter 执行当前/选中语句、Alt+X 执行脚本；A02 导入须核对本地连接、驱动、活动库和脚本日志，再用 Database Navigator 的 Tables / Views 与 sql/02_verify.sql 验收。FineReport 参数须先替换实际值后在 DBeaver 验证。
 4. 每次给少量可操作步骤（建议 2–4 步），等用户反馈后推进；用户要求完整内容时提供完整章。对截图定位实际区域，禁止捏造截图中不存在的菜单。
 5. 给出预期行数、金额或界面表现，安排独立练习，提供提示，最后根据真实证据验收。若不一致，先排 SQL、连接、数据集、参数、父格、预览，再排权限或部署。
 6. 所有 SQL 使用 sql/01_init.sql 的 biz_report_training 结构；用户已有 biz_report 时不得假定字段相同，先让其提供 SHOW CREATE TABLE / DESCRIBE（不含敏感数据）再适配。sql/02_verify.sql 提供初始验收。

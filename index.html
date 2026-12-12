@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FineReport Academy · 帆软实战学习</title><link rel="stylesheet" href="style.css">
+<script defer src="course.js"></script><script defer src="app.js"></script></head>
+<body>
+<header class="top"><a class="brand" href="#A01"><span class="logo">FR</span><span>FineReport Academy<small>从零开始 · 企业报表实战</small></span></a><div class="top-actions"><button id="export" class="ghost">导出进度</button><label class="ghost file">导入进度<input id="import" type="file" accept="application/json,.json"></label></div></header>
+<div class="layout">
+<aside class="sidebar" aria-label="章节导航">
+<div class="progress-card"><span class="eyebrow">我的学习进度</span><strong id="progressText">0 / 17</strong><progress id="progress" max="17" value="0"></progress><small id="storageStatus">仅存于本浏览器</small></div>
+<label class="search-label" for="search">查找章节</label><input id="search" type="search" placeholder="章节 / SQL / 复选框">
+<nav id="nav" aria-label="章节"></nav>
+</aside>
+<main id="main" tabindex="-1">
+<div class="hero"><div class="eyebrow" id="crumb"></div><h1 id="title"></h1><p id="goal"></p><div class="meta"><span id="duration"></span><span id="status"></span><button id="agent" class="ghost">复制本章 Agent 指令</button></div></div>
+<div class="tip" id="environment"><strong>实操基线</strong> FineReport 11.x 本地设计器 · MySQL · Navicat。网页用于学习和模拟；真实报表请在设计器中操作。<br><a href="sql/01_init.sql" download>下载练习库 SQL</a> · <a href="sql/02_verify.sql" download>下载验收 SQL</a> · <a href="https://help.fanruan.com/finereport/" target="_blank" rel="noopener">官方帮助</a></div>
+<div id="lesson"></div>
+<div class="pager"><button id="prev" class="ghost">← 上一章</button><button id="complete" class="primary">标记本章完成</button><button id="next" class="ghost">下一章 →</button></div>
+<footer>独立学习项目 · 模拟数据 · 不使用任何真实公司账户或数据</footer>
+</main></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>请开启 JavaScript，或直接阅读 lessons 文件夹中的 Markdown 章节。</noscript>
+</body></html>

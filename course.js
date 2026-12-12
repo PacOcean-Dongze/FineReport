@@ -1,0 +1,582 @@
+// UTF-8; generated lesson catalog; usable offline.
+window.FINEREPORT_COURSE = [
+  {
+    "id": "A01",
+    "group": "A · 入门与环境",
+    "title": "认识 FineReport 与第一张报表",
+    "time": 35,
+    "goal": "认识设计器、报表服务器、浏览器与数据库的关系；独立保存并预览一张 CPT。",
+    "concept": "FineReport 是报表开发工具，不是数据库。设计器负责制作模板；报表引擎负责取数、计算、渲染；浏览器负责使用。普通报表 CPT 适合表格、打印与填报；决策报表 FRM 适合组件式看板。服务器数据集是可复用的查询定义，不是数据库中的新表。",
+    "steps": [
+      "从帆软官方渠道下载安装与你环境匹配的 FineReport 11.x 设计器，启动后先记录帮助/关于中的版本和 JAR 日期；不需要连接公司系统。",
+      "在设计器菜单栏点击 文件 → 新建普通报表。认识左下数据集区、中间单元格网格、右侧单元格属性、上方工具栏。",
+      "在 A1 输入 门店经营日报，在 A2 输入 门店，B2 输入 销售额，A3 输入 示例门店，B3 输入 1000（数字，不是带元字的文本）。",
+      "拖动 A1:B1 选区，使用工具栏合并单元格；标题居中、加粗，表头设置浅色背景；拖动列边界调整宽度。",
+      "文件 → 保存，选择本地工程 reportlets 下新建 training 文件夹，保存 A01_first.cpt。通过工具栏 分页预览 在浏览器打开；若未自动打开，复制设计器提供的本地预览地址。",
+      "修改 B3 为 1200，再保存和刷新预览；理解设计器中看到的是设计状态，浏览器是运行状态。"
+    ],
+    "expected": "预览显示标题、两列数据，销售额为 1200。关闭后仍能在设计器重新打开 CPT。",
+    "exercise": "不看步骤，新建一张含日期、门店、销售额三列表的静态报表。",
+    "answer": "A1:C1 合并写标题；A2:C2 写表头；A3:C3 输入 2026-10-01、S001、1000；保存、分页预览。",
+    "quiz": [
+      "CPT 文件主要保存什么？",
+      [
+        "MySQL 原始数据",
+        "报表模板和配置",
+        "浏览器账号密码"
+      ],
+      1,
+      "CPT 保存模板结构、数据集定义及显示配置等，而不是数据库全部数据。"
+    ],
+    "trouble": "浏览器无法打开：先确认本地引擎启动、端口没有冲突，查看设计器预览日志。菜单名称因版本略有差异；提供截图给 Agent，而不是猜按钮。",
+    "refs": [
+      "https://help.fanruan.com/finereport/doc-view-72.html"
+    ]
+  },
+  {
+    "id": "A02",
+    "group": "A · 入门与环境",
+    "title": "安装练习库：MySQL 与 Navicat",
+    "time": 50,
+    "goal": "创建独立的模拟经营数据库，读懂表、字段、主键、外键和视图。",
+    "concept": "本课程统一使用 biz_report_training，与已有 biz_report 完全隔离。dim_store 一行一个门店；fact_order 一行一个订单；fact_daily_target 一行一个日期和门店；v_daily_store_sales 一行一个日期和门店。粒度决定能否安全求和。",
+    "steps": [
+      "安装并启动本地 MySQL（课程 SQL 面向 MySQL 8.x 常见语法，其他版本需自行核验）；打开 Navicat 或 MySQL 客户端。",
+      "用具备创建库权限的本地账号连接 127.0.0.1，端口以实际配置为准（常见 3306）。Navicat 连接成功后，打开仓库 sql/01_init.sql，在本地执行整个脚本。脚本只建立练习库，不删除已有数据库；已有同名且结构不同时停止并检查。",
+      "刷新数据库树，找到 biz_report_training → 表、视图。打开 dim_store，观察 store_id 与 store_name；查看 fact_order 的 order_id、order_date、net_amount、cost_amount。",
+      "新建查询窗口，逐条执行下方验证 SQL。SHOW TABLES 同时列出表和视图；SELECT COUNT(*) 数行；SUM 汇总金额。",
+      "建议在本地由管理员建立单独的只读报表账户（仅授权此练习库 SELECT），连接 FineReport 时使用它，不把密码写入仓库。后续填报另设限定写权限的测试账号。",
+      "记录数据库版本、端口、库名及验证结果（不要记录密码）。若数据不符，检查当前库与脚本是否执行完整。"
+    ],
+    "sql": "USE biz_report_training;\nSHOW TABLES;\nSELECT COUNT(*) AS stores FROM dim_store;\nSELECT COUNT(*) AS orders, SUM(net_amount) AS sales FROM fact_order;\nSELECT COUNT(*) AS daily_rows, SUM(net_amount) AS sales, SUM(target_amount) AS target FROM v_daily_store_sales;",
+    "expected": "初始数据：3 家门店、16 条订单、9 条日报记录；销售 6000，目标 6400。",
+    "exercise": "找到一条订单并指出它属于哪个门店；用 SELECT DATABASE() 确认当前库。",
+    "answer": "例如 O001 属于 S001，执行 SELECT * FROM fact_order WHERE order_id='O001'; 再执行 SELECT DATABASE(); 应返回 biz_report_training。",
+    "quiz": [
+      "日报视图中的一行代表什么？",
+      [
+        "一个顾客",
+        "一个日期和一家门店",
+        "一个城市"
+      ],
+      1,
+      "该视图是日期×门店粒度，订单汇总后再连接目标。"
+    ],
+    "trouble": "Access denied：检查账号权限；连接超时：确认 MySQL 服务与端口；找不到视图：刷新树并执行 SHOW FULL TABLES。不要在公司数据库运行初始化脚本。",
+    "refs": [
+      "https://help.fanruan.com/finereport/doc-view-100.html"
+    ]
+  },
+  {
+    "id": "A03",
+    "group": "A · 入门与环境",
+    "title": "SQL 零基础：筛选、排序、聚合与连接",
+    "time": 70,
+    "goal": "能在 Navicat 自行写出取数 SQL，并核对业务口径。",
+    "concept": "SELECT 选择列，FROM 指定来源，WHERE 过滤明细，GROUP BY 划分统计粒度，SUM/COUNT 聚合，HAVING 过滤分组，ORDER BY 排序。JOIN 根据键关联；先想清楚一对多，再连接，避免目标金额重复。",
+    "steps": [
+      "在 Navicat 新建查询，先执行第一条 SELECT。星号适合探索，生产报表明确列名。LIMIT 用于查看少量样本。",
+      "执行第二条，理解日期区间用 >= 起始日 和 < 结束日下一天；即便以后字段改为 DATETIME，也不会遗漏结束日夜间订单。",
+      "执行第三条，按 store_id 汇总，ORDER BY sales DESC 从高到低；对照 S001=3000、S002=2000、S003=1000。",
+      "执行第四条，LEFT JOIN 把名称加到订单；核对连接前后订单行数，应均为16。连接键是 store_id，不是名称。",
+      "执行最后一条查询，先汇总销售与目标，再计算达成率。NULLIF 防止除零；比率保持 0~1 的小数，用 FineReport 的百分比格式显示。",
+      "尝试把日期改成 2026-10-02，检查结果总额为 2300。注意不能直接平均各门店达成率，也不能用订单明细直接连接每日目标后 SUM 目标。"
+    ],
+    "sql": "SELECT * FROM fact_order LIMIT 5;\nSELECT order_id,store_id,net_amount FROM fact_order WHERE order_date >= '2026-10-01' AND order_date < '2026-10-04' ORDER BY net_amount DESC;\nSELECT store_id,SUM(net_amount) AS sales FROM fact_order GROUP BY store_id ORDER BY sales DESC;\nSELECT o.order_id,s.store_name,o.net_amount FROM fact_order o LEFT JOIN dim_store s ON o.store_id=s.store_id;\nSELECT SUM(net_amount) AS sales,SUM(target_amount) AS target,SUM(net_amount)/NULLIF(SUM(target_amount),0) AS achieve_rate FROM v_daily_store_sales;",
+    "expected": "总销售 6000 / 总目标 6400 = 93.75%；连接后 16 行。",
+    "exercise": "写出 10月2日各门店业绩降序 SQL，并解释为何 GROUP BY store_id。",
+    "answer": "SELECT store_id,SUM(net_amount) sales FROM fact_order WHERE order_date='2026-10-02' GROUP BY store_id ORDER BY sales DESC; 结果 S002=900、S001=800、S003=600。GROUP BY 确保每店一行。",
+    "quiz": [
+      "整体达成率应该如何求？",
+      [
+        "各店比率直接平均",
+        "SUM(销售)/SUM(目标)",
+        "SUM(各店比率)"
+      ],
+      1,
+      "比率是非可加指标，必须按汇总后的分子分母计算。"
+    ],
+    "trouble": "ONLY_FULL_GROUP_BY 报错：SELECT 中非聚合字段应在 GROUP BY 中；出现重复行：检查连接键和右表唯一性。",
+    "refs": []
+  },
+  {
+    "id": "B01",
+    "group": "B · 数据与普通报表",
+    "title": "数据连接与服务器数据集",
+    "time": 55,
+    "goal": "使用本地设计器创建 JDBC 连接、服务器数据集与模板数据集。",
+    "concept": "连接回答去哪取数据；数据集回答取哪些字段和记录。服务器数据集在当前工程内可复用；模板数据集属于当前模板。两者都不是 MySQL 视图。",
+    "steps": [
+      "打开设计器 → 服务器 → 定义数据连接，点击新增 → JDBC，类型 MySQL，连接名称填 training_mysql。",
+      "URL 填 jdbc:mysql://127.0.0.1:3306/biz_report_training（3306 替换为真实端口）；驱动使用版本自带且兼容的 MySQL 驱动，现代驱动类常见 com.mysql.cj.jdbc.Driver。输入本地报表只读账号密码，点击测试连接，成功后保存。",
+      "进入 服务器 → 服务器数据集（部分版本叫定义服务器数据集/管理服务器数据集），新增 数据库查询，命名 ds_daily，数据连接选择 training_mysql，粘贴下方 SQL。点击预览，确认九行及字段。保存。",
+      "新建普通报表，在数据集面板切换到 服务器数据集 标签，找到 ds_daily 并展开字段。若没有出现，刷新或确认当前工作目录是否为刚才定义数据集的工程。",
+      "再在 模板数据集 标签下点击 + → 数据库查询，命名 ds_local，选择同一连接，使用同一 SQL 预览；观察切换另一个 CPT 时 ds_local 不存在，但 ds_daily 可复用。",
+      "保存 B01_data.cpt。把 store_name、net_amount 分别拖到 A2、B2，并在 A1/B1 写表头；先做基础预览，下一章统一配置扩展和列表。"
+    ],
+    "sql": "SELECT d,city,store_id,store_name,net_amount,target_amount,achieve_rate,order_cnt,gross_profit FROM v_daily_store_sales ORDER BY d,store_id;",
+    "expected": "连接测试成功；服务器数据集 9 行；换模板仍能找到 ds_daily。",
+    "exercise": "新增服务器数据集 ds_stores，只取门店编码与名称，预览 3 行。",
+    "answer": "SELECT store_id,store_name FROM dim_store ORDER BY store_id; 连接、预览、保存，与 ds_daily 同属当前工程。",
+    "quiz": [
+      "跨多个模板复用查询，应优先建什么？",
+      [
+        "服务器数据集",
+        "普通文本单元格",
+        "数据库密码文件"
+      ],
+      0,
+      "服务器数据集可跨模板复用；数据库视图是另一层的数据复用方式。"
+    ],
+    "trouble": "No suitable driver：核对 JDBC 驱动和设计器 JAR；Unknown database：核对库名；找不到服务器数据集：检查本地/远程工作目录。WebReport 的 HTTP 端口不是 MySQL 端口。",
+    "refs": [
+      "https://help.fanruan.com/finereport/doc-view-106.html",
+      "https://help.fanruan.com/finereport/doc-view-2560.html"
+    ]
+  },
+  {
+    "id": "B02",
+    "group": "B · 数据与普通报表",
+    "title": "明细表、扩展方向、父子格",
+    "time": 65,
+    "goal": "制作一张正确展开、每行对应一条数据的门店日报。",
+    "concept": "单元格扩展使一个设计单元格生成多行/列。列表保留明细记录，分组按值归并。父格决定子格扩展时的上下文。明细首列选日期或唯一订单号时，重复日期也必须保留。",
+    "steps": [
+      "文件 → 新建普通报表，使用 B01 的 ds_daily。A1:H1 合并写 门店经营日报。A2:H2 依次写 日期、城市、门店编码、门店、销售额、目标额、达成率、订单数。",
+      "把 ds_daily 的 d、city、store_id、store_name、net_amount、target_amount、achieve_rate、order_cnt 分别拖入 A3:H3。选 A3，在右侧 单元格属性 → 扩展 设置纵向扩展；数据列设置为列表（而非分组）。",
+      "依次检查 B3:H3 数据列均为列表，左父格为同一行的上一格或按当前版本自动父格链设置，确保它们共享 A3 的明细上下文；不要让多个独立纵向扩展列彼此产生笛卡尔积。",
+      "分页预览，重点核对同一天是否出现三家店、每个日期是否共三行，合计 9 行。若父格链在当前版本产生异常，改用唯一明细键（CONCAT(d,store_id) 作为额外字段并绑定首列）再绑定其余字段。",
+      "选 A3，检查日期格式 yyyy-MM-dd；调整 E/F 列宽。保存 B02_daily.cpt。",
+      "对照 Navicat 按日期和门店排序的结果，抽查 10月1日 S001=1000、10月3日 S003=0（不是缺行）。"
+    ],
+    "sql": "SELECT d,store_id,store_name,net_amount FROM v_daily_store_sales ORDER BY d,store_id;",
+    "expected": "9 条数据，每条与 SQL 记录一致，不重复、不丢失。",
+    "exercise": "把明细改为订单表：订单号、日期、门店、销售、成本；要求 16 行。",
+    "answer": "新增 SELECT order_id,order_date,store_id,net_amount,cost_amount FROM fact_order ORDER BY order_id; 用 order_id 作纵向列表首列，其余字段同一父格上下文，预览 16 行。",
+    "quiz": [
+      "为什么同一日期的三条明细不能按日期分组显示？",
+      [
+        "会可能合并重复值",
+        "日期不允许扩展",
+        "日期不能排序"
+      ],
+      0,
+      "分组与列表语义不同；明细需保留每条记录。"
+    ],
+    "trouble": "重复或错位：检查数据列类型、父格箭头与每列数据集；先用唯一键验证，不靠合并单元格掩盖错误。",
+    "refs": [
+      "https://help.fanruan.com/finereport/doc-view-141.html",
+      "https://help.fanruan.com/finereport/doc-view-72.html"
+    ]
+  },
+  {
+    "id": "B03",
+    "group": "B · 数据与普通报表",
+    "title": "分组、合计、交叉表与指标口径",
+    "time": 75,
+    "goal": "完成门店月度汇总和横向日期交叉表，避免比例错误。",
+    "concept": "日报按天，月报按店；先确定统计粒度。交叉表一边纵向分组、一边横向分组，交点聚合对应两个维度的记录。总达成率必须用总销售/总目标。",
+    "steps": [
+      "新增服务器数据集 ds_month：使用下方第一条 SQL，预览三行。新建普通报表 A2:E2 写 门店、销售、目标、达成率、毛利；A3:E3 拖字段，A3 列表纵向扩展。",
+      "在模板数据集中另建 ds_total，使用第二条 SQL（只返回一行）。A4 写 总计；B4:E4 拖入 ds_total 指标，均设不扩展，父格设无，避免被逐行复制；预览验证位置。",
+      "可在简单报表中试用 SUM(B3) 等扩展格汇总，但须先确认引用范围；本课程的总计优先由 SQL 算，保证非可加指标准确。",
+      "新建交叉报表 CPT，引用 ds_daily。A2 写 门店/日期，A3 拖 store_name，设纵向扩展、分组；B2 拖 d，设横向扩展、分组。",
+      "B3 拖 net_amount，在单元格扩展/数据列属性中设置左父格 A3、上父格 B2，并设对应分组汇总方式为求和；预览 3×3 矩阵。若不熟悉交叉父格，先用第三条 SQL 做固定三列对照版本。",
+      "检查 S001 行 1000、800、1200，S002 行 600、900、500，S003 行 400、600、0。保存 B03_month.cpt 与 B03_cross.cpt。"
+    ],
+    "sql": "SELECT store_id,store_name,SUM(net_amount) sales,SUM(target_amount) target,SUM(net_amount)/NULLIF(SUM(target_amount),0) rate,SUM(gross_profit) profit FROM v_daily_store_sales GROUP BY store_id,store_name ORDER BY store_id;\nSELECT SUM(net_amount) sales,SUM(target_amount) target,SUM(net_amount)/NULLIF(SUM(target_amount),0) rate,SUM(gross_profit) profit FROM v_daily_store_sales;\nSELECT store_name,SUM(CASE WHEN d='2026-10-01' THEN net_amount ELSE 0 END) d1,SUM(CASE WHEN d='2026-10-02' THEN net_amount ELSE 0 END) d2,SUM(CASE WHEN d='2026-10-03' THEN net_amount ELSE 0 END) d3 FROM v_daily_store_sales GROUP BY store_id,store_name ORDER BY store_id;",
+    "expected": "总计销售 6000，目标 6400，达成 93.75%，毛利 2400；交叉表九个值无错位。",
+    "exercise": "增加各店订单数合计；解释 S003 的月达成率为何为100%。",
+    "answer": "在 ds_month 增加 SUM(order_cnt) orders；S003 销售 1000，目标 1000（第三日为0），故 100%。第三日日达成率为空，不能显示 0% 来误导。",
+    "quiz": [
+      "分组汇总中哪个字段不能直接求和？",
+      [
+        "销售额",
+        "订单数",
+        "达成率"
+      ],
+      2,
+      "比率不可直接加总。"
+    ],
+    "trouble": "交叉表为空或重复：核对上、左父格、同数据集、分组方式；先用固定列 SQL 核验。",
+    "refs": [
+      "https://help.fanruan.com/finereport/doc-view-141.html"
+    ]
+  },
+  {
+    "id": "B04",
+    "group": "B · 数据与普通报表",
+    "title": "格式、公式、条件属性与打印导出",
+    "time": 55,
+    "goal": "掌握数字格式、条件高亮、表头重复与导出验证。",
+    "concept": "格式改变展示，不改变底层数字。0.9375 用 0.00% 显示 93.75%；若 SQL 已乘100，则不能再用百分比格式。条件属性是按条件改变显示，不应用作权限控制。",
+    "steps": [
+      "打开 B02_daily.cpt。选 E3:F3，在右侧 单元格属性 → 样式/格式（或右键 单元格属性）中选择数字或自定义格式，输入 #,##0.00。预览 1000 显示 1,000.00。",
+      "G3 选百分比格式 0.00%，保持数据集小数；空值保持空白或通过形态/公式显示 —，不把空当0。H3 使用整数格式 #,##0。",
+      "在空白单元格测试公式：以公式方式输入 =1+2，预览结果 3；再测试 =IF(1>0,\"正常\",\"异常\")。理解公式与普通文本的区别。",
+      "选 G3，右侧 条件属性 → 新增，使用当前单元格值或公式条件，并确保非空且小于1才设字体红色/浅红背景；大于等于1可用绿色。不同版本的当前值表达式通过公式编辑器选择。",
+      "通过 模板 → 页面设置，选 A4 横向并调整页边距；在重复标题/页眉相关设置中指定表头行（按版本界面）。分页预览后确认没有横向截断。",
+      "从预览工具栏导出 Excel 和 PDF，打开核对数值、列宽、表头与分页。保存 B04_format.cpt。若需排序，先在 SQL ORDER BY 完成，避免格式化文本后按字典序排序。"
+    ],
+    "expected": "1,000.00、93.75% 等数值正常显示；未达标红色，目标0不误判；导出与预览数据一致。",
+    "exercise": "用 G3 条件属性增加 80% 以下的醒目色，设置优先级并检查 10月3日 S002=62.50%。",
+    "answer": "先设非空且 <0.8 的强告警，再设 0.8≤值<1 的普通告警，两个条件不重叠；S002 第三日 500/800=62.50%。",
+    "quiz": [
+      "SQL 返回 0.9375，使用哪个格式得到93.75%？",
+      [
+        "#,##0.00",
+        "0.00%",
+        "0.00 元"
+      ],
+      1,
+      "百分比格式自动按比例显示，无需 SQL 乘100。"
+    ],
+    "trouble": "百分比大100倍：SQL 与格式重复换算；条件不生效：检查数据类型和条件范围；PDF断列：检查纸张方向、边距和列宽。",
+    "refs": [
+      "https://help.fanruan.com/finereport/doc-view-218.html"
+    ]
+  },
+  {
+    "id": "C01",
+    "group": "C · 参数与交互",
+    "title": "日期参数、查询按钮与单选下拉框",
+    "time": 70,
+    "goal": "用浏览器参数查询指定日期和门店，理解参数替换过程。",
+    "concept": "数据集参数在 SQL 中使用 ${参数名}，FineReport 先替换后送数据库。Navicat 不认识该占位符。控件名称必须与参数一致；数据字典区分显示值与实际值。课程仅在隔离只读环境演示替换语法，生产必须采用安全校验和授权。",
+    "steps": [
+      "复制 B04_format.cpt 为 C01_filter.cpt。在模板数据集区新建 ds_filter，连接 training_mysql，粘贴下方 SQL；参数区识别 start_date、end_date、store。",
+      "给参数默认值 2026-10-01、2026-10-03、S001；测试数据集预览应三行。重新将 A3:H3 绑定 ds_filter 对应字段（日期、城市、编码、名称、销售、目标、达成、订单）。",
+      "进入报表上方参数面板编辑区域，使用添加/生成参数控件功能；拖入两个日期控件和一个下拉框，名称分别设为 start_date、end_date、store，日期格式 yyyy-MM-dd，默认值和 SQL 一致。",
+      "store 下拉框数据字典选 数据查询/数据集，选择 ds_stores，实际值 store_id、显示值 store_name，默认实际值 S001；拖入查询按钮，布局成两日期一门店一按钮。",
+      "分页预览，选 10月2日 到 10月3日、S002，点击查询；应只出现两条（900、500）。再改 S003 检查最后一天保留0销售。",
+      "测试开始日期大于结束日期时应无结果，并在生产加入日期必填、范围和起止校验；对非法门店代码拒绝请求，开启平台 SQL 防注入并使用最小权限。"
+    ],
+    "sql": "SELECT d,city,store_id,store_name,net_amount,target_amount,achieve_rate,order_cnt FROM v_daily_store_sales\nWHERE d >= '${start_date}' AND d < DATE_ADD('${end_date}', INTERVAL 1 DAY)\nAND store_id = '${store}'\nORDER BY d,store_id;",
+    "expected": "S002 10月2~3日两行，销售总额1400；参数名不匹配时不得靠硬编码掩盖。",
+    "exercise": "改为 S001 的 10月1~2日，预测并核验合计。",
+    "answer": "应有2行：1000、800，合计1800。Navicat 验证时把占位符替换为实际日期和 S001。",
+    "quiz": [
+      "下拉框显示门店名但 SQL 按编码筛选，实际值应设什么？",
+      [
+        "store_name",
+        "store_id",
+        "net_amount"
+      ],
+      1,
+      "显示名称便于用户理解，实际值编码用于精确查询。"
+    ],
+    "trouble": "SQL 语法错误：确认引号及参数格式；没有查询按钮：进入参数面板编辑而非报表主体；无结果先查看数据集默认值预览。",
+    "refs": [
+      "https://help.fanruan.com/finereport/edition-view-36758-0.html",
+      "https://help.fanruan.com/finereport/doc-view-2219.html"
+    ]
+  },
+  {
+    "id": "C02",
+    "group": "C · 参数与交互",
+    "title": "复选框、多选查询与城市门店联动",
+    "time": 80,
+    "goal": "独立设置多选门店、空选择语义及城市→门店级联。",
+    "concept": "普通复选框是布尔开关；下拉复选框用于多项选择。这里使用字符串返回值、英文逗号分隔和 MySQL FIND_IN_SET，避免演示直接拼 IN 列表；仍是文本替换，不是防注入机制。空选明确为不查询，不能自动等同全部。",
+    "steps": [
+      "复制 C01 为 C02_multi.cpt。新建数据集 ds_cities：SELECT DISTINCT city FROM dim_store ORDER BY city;；新建 ds_city_stores（下方第一条 SQL），测试 city 默认 郑州，返回 S001/S002。",
+      "在参数面板拖一个下拉框，名称 city，字典 ds_cities，实际/显示均 city，默认 郑州。删除原 store 单选控件，新增 下拉复选框，名称 stores。字典 ds_city_stores，实际 store_id、显示 store_name。",
+      "在下拉复选框属性中选择返回值类型 字符串，分隔符为英文逗号 ,（不要加引号）；默认 S001。选中 S001/S002 时，参数应返回 S001,S002。",
+      "创建/改用 ds_multi（第二条 SQL），参数 city、stores、start_date、end_date 默认设 郑州、S001,S002、2026-10-01、2026-10-03。先预览6行，再重新绑定 A3:H3 到 ds_multi 对应字段。",
+      "参数字典引用 city 后通常随前置控件改变而刷新；若当前版本未刷新，核对控件联动配置及数据集参数默认/传值。切换洛阳时清空原 stores 选择、重新选择 S003；查询应仅3行。",
+      "验证空选择、单选、多选与切换城市：空选0行；郑州两店6行、销售5000；洛阳S003三行销售1000。即使旧门店值未清空，主 SQL city 条件也阻止不一致组合。生产另加服务端授权、值白名单、输入长度限制和 SQL 防注入。"
+    ],
+    "sql": "-- ds_city_stores\nSELECT store_id,store_name FROM dim_store WHERE city='${city}' ORDER BY store_id;\n-- ds_multi（分别创建两个数据集，不要一次粘贴两条）\nSELECT d,city,store_id,store_name,net_amount,target_amount,achieve_rate,order_cnt FROM v_daily_store_sales\nWHERE d >= '${start_date}' AND d < DATE_ADD('${end_date}', INTERVAL 1 DAY)\nAND city='${city}' AND FIND_IN_SET(store_id,'${stores}') > 0\nORDER BY d,store_id;",
+    "expected": "郑州双选6行5000；洛阳单选3行1000；清空0行；下拉选项随城市更新。",
+    "exercise": "增加只看未达标的普通复选框，先说明默认关闭、开启时只保留目标>0且销售<目标的行；设计安全的布尔参数取值。",
+    "answer": "布尔控件可按版本配置实际值 0/1（先预览验证返回值）；SQL 逻辑 AND ('${only_low}'='0' OR ('${only_low}'='1' AND target_amount>0 AND net_amount<target_amount))。仅本地只读演示，生产要校验参数；若控件返回 true/false 则对应修改。",
+    "quiz": [
+      "多选 S001,S002 使用本章分隔符时，应如何筛选？",
+      [
+        "store_id='S001,S002'",
+        "FIND_IN_SET(store_id,'S001,S002')>0",
+        "store_id IS NULL"
+      ],
+      1,
+      "FIND_IN_SET 判断编码是否在逗号分隔列表中；不能把整串当成一个编码。"
+    ],
+    "trouble": "只返回第一项：检查字符串返回方式与分隔符；城市变更不刷新：检查字典数据集是否引用 city；空选异常：检查参数实际值。",
+    "refs": [
+      "https://help.fanruan.com/finereport/doc-view-1285.html",
+      "https://help.fanruan.com/finereport/doc-view-4474",
+      "https://help.fanruan.com/finereport/doc-view-2219.html"
+    ]
+  },
+  {
+    "id": "C03",
+    "group": "C · 参数与交互",
+    "title": "超级链接、明细钻取与联动",
+    "time": 55,
+    "goal": "点击月报门店进入对应订单明细，参数正确传递。",
+    "concept": "钻取不是重新计算所有明细，而是从汇总维度向细粒度传递筛选条件。用于传递的最好是编码而非可能重复的名称。页面参数不是身份授权。",
+    "steps": [
+      "新建 C03_orders.cpt，模板数据集 ds_orders_detail 使用下方第一条 SQL，参数 store 默认为 S001；将订单号、日期、编码、销售、成本拖入 A3:E3，纵向列表，分页预览应6行。",
+      "在目标报表参数面板加入 store（可用下拉框和查询按钮），默认 S001，并保存到 training/C03_orders.cpt。",
+      "复制 B03_month.cpt 为 C03_summary.cpt；确保 ds_month 包含 store_id 与 store_name。将 store_id 放 A3，名称 B3，销售 C3，目标 D3，达成 E3，毛利 F3，保持列表对应。",
+      "选择 B3 → 右侧 超级链接 → 新增 → 网络报表，目标选择 training/C03_orders.cpt。添加参数 store，值使用公式 =A3（引用当前扩展行编码），打开方式新窗口或当前标签。",
+      "分页预览，点击第一家门店，核对目标6条订单合计3000；点击 S003 对应4条订单合计1000。确认不是所有行都跳到同一家。",
+      "验证异常和权限：不存在的门店编码返回空；生产端目标模板必须独立校验用户是否可访问门店，不能仅隐藏链接。保存两张模板并记录路径。"
+    ],
+    "sql": "SELECT order_id,order_date,store_id,net_amount,cost_amount FROM fact_order WHERE store_id='${store}' AND order_date >= '2026-10-01' AND order_date < '2026-10-04' ORDER BY order_date,order_id;\n-- Navicat 核验\nSELECT store_id,COUNT(*) orders,SUM(net_amount) sales FROM fact_order GROUP BY store_id;",
+    "expected": "S001 6单/3000，S002 6单/2000，S003 4单/1000。",
+    "exercise": "将固定日期范围改为传递 start_date/end_date，说明源报表与目标报表各需做什么。",
+    "answer": "源和目标均定义同名日期参数，源链接参数中追加日期值，目标 SQL 使用日期上下界，测试两个不同区间。",
+    "quiz": [
+      "钻取参数优先传什么？",
+      [
+        "门店编码",
+        "表头颜色",
+        "浏览器密码"
+      ],
+      0,
+      "稳定唯一的编码便于目标 SQL 精确过滤。"
+    ],
+    "trouble": "点击跳错店：参数值应为公式引用当前行，而非固定字符串；目标打不开：核对模板路径、预览模式及权限。",
+    "refs": [
+      "https://help.fanruan.com/finereport/edition-view-44473-44.html"
+    ]
+  },
+  {
+    "id": "D01",
+    "group": "D · 可视化与驾驶舱",
+    "title": "柱状图、折线图、饼图与数据绑定",
+    "time": 60,
+    "goal": "制作与业务指标匹配的图表，核对数据源和汇总方式。",
+    "concept": "柱状图比较离散门店，折线图展示连续日期趋势，饼图展示非负组成。图表数据可以直接绑定数据集，分类对应维度，系列值对应指标；先在 SQL 按所需粒度聚合。",
+    "steps": [
+      "新建 ds_store_chart 使用第一条 SQL，三行；ds_trend 使用第二条，三行。打开一个普通报表，新建图表区域（选中单元格插入图表或插入悬浮图表，视版本）。",
+      "选柱状图 → 图表属性/数据，数据来源选择数据集 ds_store_chart，分类字段 store_name，系列值 sales，系列名称 销售额；标题 门店业绩对比，纵轴单位 元。",
+      "插入第二个图表选择折线图，分类 d、值 sales，按日期升序。设置标记和工具提示；不要把日期按销售额排序。",
+      "第三个图表可选饼图，分类 store_name、值 sales，显示百分比，注意各扇区是 50%、33.33%、16.67%。负值或大量类别不使用饼图。",
+      "预览并核对柱状值3000/2000/1000，趋势2000/2300/1700，保持图表颜色与标题一致。保存 D01_charts.cpt。",
+      "尝试在柱状图上添加目标系列（ds_store_chart 增加 SUM(target_amount) target），对比两组柱而不是把销售和目标相加。"
+    ],
+    "sql": "SELECT store_id,store_name,SUM(net_amount) sales,SUM(target_amount) target FROM v_daily_store_sales GROUP BY store_id,store_name ORDER BY sales DESC;\nSELECT d,SUM(net_amount) sales FROM v_daily_store_sales GROUP BY d ORDER BY d;",
+    "expected": "三个门店值和三个日期值均与 SQL 一致；合计6000。",
+    "exercise": "制作按门店毛利对比柱状图并与销售额图核对。",
+    "answer": "SELECT store_name,SUM(gross_profit) profit FROM v_daily_store_sales GROUP BY store_id,store_name ORDER BY profit DESC; 结果1200、800、400。",
+    "quiz": [
+      "展示三天销售变化优先用哪种图？",
+      [
+        "折线图",
+        "饼图",
+        "单一文本"
+      ],
+      0,
+      "折线图便于看连续时间趋势。"
+    ],
+    "trouble": "图表无数据：检查分类、系列字段与数据集预览；金额被重复汇总：检查源数据粒度与图表聚合配置。",
+    "refs": [
+      "https://help.fanruan.com/finereport/"
+    ]
+  },
+  {
+    "id": "D02",
+    "group": "D · 可视化与驾驶舱",
+    "title": "决策报表 FRM、KPI 与组件联动",
+    "time": 90,
+    "goal": "设计一个经营驾驶舱，并点击门店让明细组件更新。",
+    "concept": "FRM 使用组件布局，报表块、图表和控件各自负责展示或输入。组件联动通过传参让目标对象重新取数。KPI 应统一日期与筛选口径。",
+    "steps": [
+      "文件 → 新建决策报表；若功能受许可限制，先完成普通报表版本，记录限制而非伪造。选择适合屏幕的自适应布局，顶部标题区、上方三KPI、中间柱状和折线、底部明细。",
+      "创建 ds_kpi（第一条 SQL），拖报表块组件，双击进入内部网格，绑定销售、目标、达成；三项可同一报表块分三组，分别格式化。",
+      "拖柱状图组件，使用 D01 ds_store_chart，分类 store_name、值 sales；拖折线图组件，使用 ds_trend。调整布局让标题、单位与轴不被遮挡。",
+      "拖两个报表块组件：store_list 绑定 ds_month，保留编码 A2 和名称 B2；detail_block 使用 ds_detail（第二条 SQL，参数 store 默认 S001），显示日期与销售。组件名称在属性面板核对。",
+      "选 store_list 中名称格 B2 → 超级链接 → 当前决策报表对象，目标 detail_block，参数 store 公式 =A2。预览，点击 S002，底部应变为600/900/500。",
+      "统一标题标注固定区间 2026-10-01~03，本章 KPI 与图表固定总览，只有底部明细联动；不要误称全局筛选。保存 D02_dashboard.frm，在浏览器缩放和不同窗口宽度下测试。"
+    ],
+    "sql": "SELECT SUM(net_amount) sales,SUM(target_amount) target,SUM(net_amount)/NULLIF(SUM(target_amount),0) rate FROM v_daily_store_sales;\nSELECT d,store_id,net_amount FROM v_daily_store_sales WHERE store_id='${store}' ORDER BY d;",
+    "expected": "KPI 6000/6400/93.75%，点击 S002 后明细三行且其他总览不变。",
+    "exercise": "把日期参数同时传入 KPI、趋势、排名、明细各数据集，测试同一区间。",
+    "answer": "为四个数据集统一增加 start_date/end_date 参数与日期条件，配置同名控件和查询触发，10月2日全局销售应2300、目标2300。",
+    "quiz": [
+      "FRM 组件联动的关键是什么？",
+      [
+        "组件同色",
+        "向目标组件传入参数",
+        "合并数据库所有表"
+      ],
+      1,
+      "目标组件用传入参数重新获取所需记录。"
+    ],
+    "trouble": "点击无反应：核对目标组件名称和数据集参数；组件溢出：检查布局、固定尺寸和自适应；功能未注册：检查许可。",
+    "refs": [
+      "https://help.fanruan.com/finereport/doc-view-651"
+    ]
+  },
+  {
+    "id": "E01",
+    "group": "E · 企业交付",
+    "title": "填报、控件校验与安全写入",
+    "time": 75,
+    "goal": "在专用测试表中完成新增、修改和回查，不污染销售数据。",
+    "concept": "查询只读，填报会写数据库。主键用于识别记录；字段绑定、提交类型、校验和权限必须明确。本章仅写 lab_feedback，绝不写订单事实表。",
+    "steps": [
+      "确认 sql/01_init.sql 已建 lab_feedback。请管理员给独立本地账号仅 SELECT/INSERT/UPDATE lab_feedback 所需权限，定义 training_write 连接；不要为只读账号开启全库写权限。",
+      "新建 E01_feedback.cpt，建 ds_feedback，使用下方 SQL 查询。A2:D2 写 编号、门店编码、评分、备注，A3:D3 拖字段，A3 列表纵向扩展。",
+      "选 A3 在右侧 控件设置 加文本控件；B3 下拉框，字典 ds_stores（编码为实际值）；C3 数字控件限制1~5；D3 文本控件限长200。",
+      "模板 → 报表填报属性 → 提交 → 新增内置SQL，选择 training_write、表 lab_feedback，绑定 feedback_id=A3、store_id=B3、score=C3、note=D3，标记 feedback_id 为主键，使用按主键新增/更新的模式（名称依版本）；禁止删除。",
+      "数据校验设置中添加必填、评分区间、编号格式及备注长度条件；数据库也有外键、CHECK 和长度约束。填报预览，确认工具栏有提交/插入记录；若缺失，检查模板 Web 属性中的填报工具栏。",
+      "先修改 F001 评分为4、备注为 已回访，再插入 F002/S002/5/测试。点击提交后在 Navicat 执行查询核验；测试评分6应拒绝。记录测试数据和恢复方法（管理员在本地将 F001 恢复，删除本次 F002；不要在生产执行）。"
+    ],
+    "sql": "SELECT feedback_id,store_id,score,note FROM lab_feedback ORDER BY feedback_id;",
+    "expected": "初始 F001；提交后 F001=4，F002=5；非法评分不写入。其他销售表仍16单。",
+    "exercise": "说明为何不能用门店名称作填报主键，并测试重复编号行为。",
+    "answer": "名称可重复/变化；编号唯一且稳定。同编号按所选提交模式应更新或拒绝，绝不能生成重复记录；核对数据库主键与提交模式。",
+    "quiz": [
+      "填报应使用哪种数据库权限？",
+      [
+        "全库管理员",
+        "只授予指定测试表必要写权限",
+        "公开共享密码"
+      ],
+      1,
+      "最小权限能限制误写范围，数据库约束仍不可缺少。"
+    ],
+    "trouble": "提交失败：检查提交连接权限、主键/字段映射、控件值及数据库约束；不应通过关闭校验解决。",
+    "refs": [
+      "https://help.fanruan.com/finereport/doc-view-184.html",
+      "https://help.fanruan.com/finereport/doc-view-322.html"
+    ]
+  },
+  {
+    "id": "E02",
+    "group": "E · 企业交付",
+    "title": "发布、目录挂载、角色与数据权限",
+    "time": 80,
+    "goal": "把模板交付到授权测试平台，区分报表访问权限与行级数据权限。",
+    "concept": "本地模板不等于已上线。生产部署需同版本、同名连接/服务器数据集、授权和回滚。目录权限控制能否访问入口；数据权限控制能看哪些行，前端下拉框不是安全边界。",
+    "steps": [
+      "在本地记录模板相对路径、FineReport 版本、连接名称、数据集名称、参数默认值及依赖。导出或备份 CPT/FRM；不要将生产连接配置和密码提交公开仓库。",
+      "仅连接获得批准的测试报表服务器。由管理员在测试环境建立同名 training_mysql、所需服务器数据集，确认 DB 可达、JAR/插件/许可一致。",
+      "通过管理员批准的模板上传方式或设计器远程工作目录连接，把 training 模板部署到测试工程 reportlets 路径；远程设计修改可能即时生效，禁止直接试改正式环境。",
+      "登录数据决策平台 → 管理系统 → 目录管理 → 管理目录，创建 测试经营报表 文件夹，添加模板节点，选择 training/C01_filter.cpt；保存后管理员先预览。",
+      "在用户/角色管理建立测试角色并授予该目录查看权限；用普通用户账号验证可访问授权节点、不可访问未授权节点（包括直接 URL）。",
+      "生产中根据可信登录身份与用户-门店授权表在服务端做行级过滤，拒绝篡改参数的跨店访问；配合数据库最小权限与 SQL 防注入。记录权限验证结果，出错回滚到备份模板及配置。"
+    ],
+    "expected": "测试角色能打开授权目录；未授权账号和直接URL均不能访问受保护资源；跨店访问测试必须由实际安全配置验证。",
+    "exercise": "写出从本地 C02 报表到测试平台的上线清单，至少含备份、连接、目录、权限、回滚。",
+    "answer": "版本/依赖核对→备份→测试连接和数据集→部署模板→目录挂载→角色授权与负向权限测试→数据对账→登记上线与回滚路径。",
+    "quiz": [
+      "仅隐藏未授权门店的下拉选项是否足够？",
+      [
+        "足够",
+        "不够，必须服务端校验",
+        "只要页面漂亮就够"
+      ],
+      1,
+      "客户端参数可被修改，必须由可信服务端权限控制。"
+    ],
+    "trouble": "平台能打开但报表报错：先检查服务器数据集和连接是否存在于目标工程；本地正常远程失败常见于路径、版本、网络或权限差异。",
+    "refs": [
+      "https://help.fanruan.com/finereport/doc-view-678.html",
+      "https://help.fanruan.com/finereport/doc-view-711.html",
+      "https://help.fanruan.com/finereport/doc-view-2219.html"
+    ]
+  },
+  {
+    "id": "E03",
+    "group": "E · 企业交付",
+    "title": "定时调度、性能排查与日常运维",
+    "time": 70,
+    "goal": "能设计日报自动任务、定位慢查询并准备运维交接。",
+    "concept": "性能问题可能在数据库、报表引擎、网络或浏览器。先测 SQL 再测预览；避免 SELECT *、无日期边界和一次加载过量数据。定时任务需要明确时区、参数、失败告警和输出权限。",
+    "steps": [
+      "在测试平台（有许可和管理权限时）打开 管理系统 → 定时调度，新增任务 经营日报_测试，选 C01_filter.cpt 或已适配动态日期的模板。",
+      "先设置固定测试日期 2026-10-01 至 2026-10-03、store=S001，配置生成 Excel 到受控测试目录；先手动运行一次，核对三日销售合计3000。",
+      "再按实际业务配置每日指定时刻、服务器时区与上一业务日的参数表达式，表达式用界面提供的公式编辑器并验证实际传值；练习库只有三天，动态当天可能无数据，属预期。",
+      "配置任务失败通知给测试接收者，避免发送至真实客户；检查执行记录、输出文件与数据。停用测试任务，防止长期产生垃圾文件。",
+      "在 Navicat 执行 EXPLAIN 下方查询，查看 type、key、rows。订单表已有 (order_date,store_id) 索引；小表优化器选全表扫描不一定是问题。数据量大时先测再调整索引。",
+      "在同参数下分别记录 SQL 耗时、报表预览耗时与导出耗时；检查重复数据集调用、大量扩展单元格、图表聚合与网络。日志需脱敏；不要随意提高内存或改生产索引。"
+    ],
+    "sql": "EXPLAIN SELECT order_id,store_id,net_amount FROM fact_order WHERE order_date >= '2026-10-01' AND order_date < '2026-10-04' AND store_id='S001';",
+    "expected": "能手动运行固定参数任务并得到3000（若无许可则写配置与验证计划）；能解释 EXPLAIN 基本列。",
+    "exercise": "报表耗时30秒而 SQL 仅0.1秒，列出三项排查对象。",
+    "answer": "检查报表扩展/公式计算、重复数据集或组件请求、浏览器渲染及网络传输；逐项记录耗时。",
+    "quiz": [
+      "报表慢时第一步通常是什么？",
+      [
+        "直接给服务器加内存",
+        "分层测量 SQL 和报表耗时",
+        "删除索引"
+      ],
+      1,
+      "定位瓶颈后才能有针对性优化。"
+    ],
+    "trouble": "任务空报表：检查日期、时区和参数默认值；任务失败：看调度记录和服务器日志、连接、权限、磁盘。",
+    "refs": [
+      "https://help.fanruan.com/finereport/edition-view-34930-45.html"
+    ]
+  },
+  {
+    "id": "F01",
+    "group": "F · 独立项目实战",
+    "title": "从需求到上线：经营分析完整项目",
+    "time": 120,
+    "goal": "不依赖逐步照抄，独立完成门店业绩查询、汇总、钻取、看板和交付。",
+    "concept": "接需求先定义用户、粒度、指标、维度、筛选、权限、交付形式和验收样例，再设计 SQL、表头与组件。先对账后美化，最后测试上线。",
+    "steps": [
+      "写需求：营运主管按日期、城市、多门店查询销售/目标/达成/订单数/毛利，支持明细钻取、导出和经营总览。仅用模拟库，不接生产。",
+      "先画表头：A1:H1 标题；A2:H2 日期、城市、门店、销售、目标、达成、订单、毛利；A3:H3 数据行；另做按店月报与总计。定义达成率=销售/目标，毛利=销售-成本。",
+      "在 Navicat 独立编写日报、月报、订单、趋势、KPI 查询；核验9行、16单、6000/6400、93.75%、2400。每条 SQL 注释粒度与参数。",
+      "在设计器建或复用服务器数据集；参数化查询可使用模板数据集。完成 F01_daily.cpt、F01_month.cpt、F01_orders.cpt、F01_dashboard.frm，参照前章配置联动与格式，但先自行尝试。",
+      "测试日期单日、多选、空选、零目标、无数据、错序、钻取、Excel/PDF、页面缩放；若有测试平台，做权限与调度验证。将截图与真实结果写入验收记录，不伪造成功。",
+      "交付：保存模板、查询 SQL、指标字典、测试用例、版本/依赖说明、部署回滚说明；将本地训练文件与生产配置隔离。向 Agent 提交你的 SQL 和截图，让其按下方标准评审。"
+    ],
+    "expected": "能交付四类模板及测试记录；总计、分组、日期与钻取一致，未授权访问必须由测试验证。",
+    "exercise": "不看前章，完成一张指定日期范围、指定多门店的经营日报，并以门店达成率降序排列；提供真实预览截图和 SQL。",
+    "answer": "先以 v_daily_store_sales 按日期/门店过滤，再按 store_id、store_name 汇总；用 SUM(net_amount)/NULLIF(SUM(target_amount),0) rate，ORDER BY rate DESC,store_id；若要求逐日明细，不能把门店汇总与明细混为同一粒度。全区间 S001/S003=100%，S002=83.33%。",
+    "quiz": [
+      "独立交付时哪项应最先确认？",
+      [
+        "标题颜色",
+        "业务口径、粒度与验收标准",
+        "是否有动画"
+      ],
+      1,
+      "口径决定取数和验收，视觉设计应服务业务。"
+    ],
+    "trouble": "最终结果不一致：按 SQL→数据集→单元格扩展→参数→导出逐层定位；缺许可的功能如实记录并给替代交付。",
+    "refs": [
+      "https://help.fanruan.com/finereport/"
+    ]
+  },
+  {
+    "id": "F02",
+    "group": "F · 独立项目实战",
+    "title": "毕业考核、常见工单与能力自评",
+    "time": 90,
+    "goal": "验证独立工作能力，形成可持续排错与学习方法。",
+    "concept": "完成阅读不等于会做。以真实模板、查询结果和负向测试作为证据。学习新功能时先查官方版本对应帮助、复现最小例子、验证后再迁移。",
+    "steps": [
+      "闭卷60分钟：从空白 CPT 做一个指定门店及日期范围的查询报表，含数字/百分比格式、总计和导出。提交 SQL、模板和截图。",
+      "工单1：同一门店销售被重复计算。先在 Navicat 比较 JOIN 前后行数，再检查目标表粒度和报表父格。说明修复方式及对账结果。",
+      "工单2：多选控制件只查出第一项。检查控件返回值、分隔符、字典实际值、参数名及主 SQL，分别测试单选和双选。",
+      "工单3：本地报表正常、发布后打不开。检查部署路径、目标工程连接/数据集、版本/许可、角色权限和服务器日志，记录每次排查证据。",
+      "按100分评估：需求与口径15，SQL及核验25，CPT布局及扩展15，参数/多选/钻取20，图表/交付10，权限/测试/说明15。缺关键证据不计对应项；80分且无重大数据/权限缺陷为课程建议合格线。",
+      "把失败项记录到学习笔记，回到对应章节重做。Agent 只根据你提供的可核验证据评分，不能声称已经替你操作过本地设计器。"
+    ],
+    "expected": "至少能解释并修复三类工单；独立交付的证据完整，可复现。",
+    "exercise": "向 Agent 发送「毕业考核」，要求它给出新需求、不透露完整答案、按证据评分并针对错项补课。",
+    "answer": "应提交需求理解、SQL、数据集预览、模板预览、边界测试和说明；先得分后看参考解法。",
+    "quiz": [
+      "怎样证明自己会用 FineReport？",
+      [
+        "点击所有章节完成",
+        "独立完成模板并提供可复现验收证据",
+        "背诵软件名称"
+      ],
+      1,
+      "阅读进度与实际操作能力应分开评价。"
+    ],
+    "trouble": "无法执行本地操作时，提供界面截图、SQL与报错文字；不得把模拟练习当作已真实操作。",
+    "refs": [
+      "https://help.fanruan.com/finereport/"
+    ]
+  }
+];

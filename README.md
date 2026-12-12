@@ -1,1 +1,75 @@
-# FineReport
+# FineReport Academy | 帆软零基础到独立开发
+
+面向第一次接触 FineReport、希望从 SQL 取数走到企业报表交付的学员。中文课程以 **FineReport 11.x 本地设计器 + MySQL + Navicat** 为基线，使用可复现的模拟门店经营数据。不是帆软官方项目。
+
+## 只给 Agent 一个链接即可开始
+
+将下面一段发送给支持 Git/文件读取的本地 Agent（例如具备本地文件及浏览器能力的编码 Agent）：
+
+> 加载 https://github.com/PacOcean-Dongze/FineReport.git ，读取 README.md 和 AGENTS.md，打开交互教程 index.html，启动 FineReport 零基础教学。按我选择的章节一步一步教，结合练习数据库和我的实际界面进行核验。
+
+Agent 应读取 [AGENTS.md](AGENTS.md) 的教学协议。若能打开本地浏览器，会呈现可点击章节的学习网页；若不能打开，可提供章节编号菜单并通过对话教学。**不是所有 Agent 都能直接在聊天中展示可点击界面；网页没有接入模型 API，选择章节后可复制指令到 Agent。** 无需 API Key、npm、付费后端或额外插件来阅读网页。
+
+## 直接打开课程（无需 Agent）
+
+```bash
+git clone https://github.com/PacOcean-Dongze/FineReport.git
+cd FineReport
+```
+
+Windows 双击 `start.cmd` 或 `index.html`；其他系统直接在浏览器打开 `index.html`。也可在仓库目录运行：
+
+```bash
+python -m http.server 8765 --bind 127.0.0.1
+```
+
+浏览器访问 http://127.0.0.1:8765/ ，终端 Ctrl+C 停止服务。使用本地 HTTP 可获得较一致的浏览器进度存储；直接 file:// 也能阅读。若没有 Git，可在 GitHub 的 Code → Download ZIP 下载并解压，再打开 index.html。GitHub 的源码预览不会执行网页。
+
+## 课程导航
+
+| 阶段 | 章节 | 能力 |
+| --- | --- | --- |
+| A 入门 | [A01](lessons/A01.md) · [A02](lessons/A02.md) · [A03](lessons/A03.md) | 设计器、模拟库、SQL |
+| B 普通报表 | [B01](lessons/B01.md) · [B02](lessons/B02.md) · [B03](lessons/B03.md) · [B04](lessons/B04.md) | 服务器数据集、父子格、交叉表、公式与导出 |
+| C 参数 | [C01](lessons/C01.md) · [C02](lessons/C02.md) · [C03](lessons/C03.md) | 日期/下拉框、复选框、级联、钻取 |
+| D 看板 | [D01](lessons/D01.md) · [D02](lessons/D02.md) | 图表、FRM、组件联动 |
+| E 交付 | [E01](lessons/E01.md) · [E02](lessons/E02.md) · [E03](lessons/E03.md) | 填报、部署、权限、调度和性能 |
+| F 实战 | [F01](lessons/F01.md) · [F02](lessons/F02.md) | 完整项目、毕业考核 |
+
+17 章均有目标、原理、详细操作、验收、练习、参考答案、测验、排错与参考文档。网页可检索章节、记录完成进度与笔记、上一章/下一章、复制 SQL、展开答案及导出学习记录，还有多选查询模拟实验。模拟器不连接数据库、不生成实际 CPT。
+
+## 本地数据库实操
+
+1. 通过官方渠道安装合法的 FineReport 设计器，准备本地 MySQL 和 Navicat（或 MySQL 客户端）。
+2. 在 **本地练习实例** 用有建库权限的账户执行 [sql/01_init.sql](sql/01_init.sql)；它使用独立的 `biz_report_training`，不覆盖原有 `biz_report`。若已有同名非课程库，停止，先核对。
+3. 执行 [sql/02_verify.sql](sql/02_verify.sql)。初始值：3 门店、16 单、9 日报行、销售 6000、目标 6400、达成 93.75%、毛利 2400。
+4. 按 B01 在设计器建立 `training_mysql` 连接及服务器数据集；按 E01 单独配置仅测试表的写权限。不把任何账号密码写入仓库。
+5. 已有数据库可以另行适配，先核对表结构、粒度与字段；不要直接替换库名假定兼容。
+
+## 文件结构
+
+```text
+FineReport/
+  AGENTS.md             Agent 教学协议
+  README.md             启动说明
+  COURSE_INDEX.md       章节目录
+  index.html            本地网页入口
+  course.js             课程内容数据
+  app.js                交互与多选模拟
+  style.css             页面样式
+  start.cmd             Windows 打开课程
+  lessons/              独立 Markdown 章节
+  sql/01_init.sql       建库、表、模拟数据、视图
+  sql/02_verify.sql     对账查询
+  tests/check.js        内容与模拟器静态/逻辑检查（可选 Node）
+```
+
+## 数据字典与安全
+
+- dim_store：门店维度；主键 store_id。fact_order：订单事实；主键 order_id；每条订单仅一行。fact_daily_target：日期×门店目标。v_daily_store_sales：日期×门店，包含无订单的目标日期；销售/目标比值为小数，目标为 0 或缺失时达成率为空。
+- v_monthly_store_pnl：月份×门店。v_order_detail：订单明细。lab_feedback：仅用于测试填报。
+- 模拟数据不代表任何真实企业。所有账号、接口、公司数据库和生产权限均由用户自行授权管理。参数替换语法只用于本地只读演示，不等于预编译绑定；生产必须有服务端授权、校验和防注入措施。
+- FineReport 版本、许可和界面可能不同；课程提供官方帮助参考。安装包、商业许可、实际 CPT/FRM 产物不随仓库分发。学习者需亲自在设计器操作并核对结果。网页进度只存浏览器，可手动导出/导入，不与 Agent 自动同步。
+- 可选检查：安装 Node 后运行 `node tests/check.js`。这是课程数据和模拟计算检查，不代替真实 MySQL/FineReport 验证。
+
+官方文档：[FineReport 帮助中心](https://help.fanruan.com/finereport/)。

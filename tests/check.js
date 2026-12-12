@@ -24,3 +24,12 @@ assert.match(a02.title,/DBeaver/);
 assert.ok(a02.steps.some(s=>s.includes('Alt+X')&&s.includes('Ctrl+Enter')));
 assert.ok(a02.steps.some(s=>s.includes('Test Connection')));
 for(const p of ['README.md','AGENTS.md','COURSE_INDEX.md','index.html','app.js','course.js',...course.map(l=>'lessons/'+l.id+'.md')])assert.ok(!/Navicat/i.test(fs.readFileSync(path.join(root,p),'utf8')),p+' contains outdated client');
+
+// Version-specific course regression checks
+assert.match(fs.readFileSync(path.join(root,'README.md'),'utf8'),/11\.5\.17/);
+assert.ok(fs.existsSync(path.join(root,'VERSION_11.5.17.md')));
+const d02=course.find(l=>l.id==='D02');
+assert.match(d02.title,/FVS/);
+assert.ok(d02.steps.some(s=>s.includes('新建可视化看板')));
+assert.ok(d02.steps.some(s=>s.includes('D02_dashboard.cpt')));
+assert.ok(!course.some(l=>l.steps.some(s=>s.includes('文件 → 新建决策报表'))));

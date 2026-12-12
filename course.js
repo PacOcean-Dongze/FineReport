@@ -1,4 +1,4 @@
-// UTF-8; generated lesson catalog; usable offline.
+// UTF-8; FineReport 11.5.17 lesson catalog; usable offline.
 window.FINEREPORT_COURSE = [
   {
     "id": "A01",
@@ -6,15 +6,16 @@ window.FINEREPORT_COURSE = [
     "title": "认识 FineReport 与第一张报表",
     "time": 35,
     "goal": "理解 DBeaver、MySQL、FineReport 的分工，认识数据流，独立制作并预览第一张 CPT。",
-    "concept": "MySQL Server 是实际存储数据和执行 SQL 的数据库服务；DBeaver Community 是数据库客户端，用于连接 MySQL、查看表结构、编写 SQL 和校验结果；FineReport 是独立连接 MySQL 的报表开发平台。开发流程：DBeaver 编写 SQL → MySQL 执行并返回结果 → 将验证过的 SQL 配置到 FineReport 数据集 → 设计器排版 → 浏览器预览和交付。DBeaver 并不转发数据，关闭它不影响正常连接 MySQL 的报表。CPT 适合普通报表和填报；FRM 适合组件式看板；服务器数据集是可复用的查询定义，不是 MySQL 新表。",
+    "concept": "MySQL Server 是实际存储数据和执行 SQL 的数据库服务；DBeaver Community 是数据库客户端，用于连接 MySQL、查看表结构、编写 SQL 和校验结果；FineReport 是独立连接 MySQL 的报表开发平台。开发流程：DBeaver 编写 SQL → MySQL 执行并返回结果 → 将验证过的 SQL 配置到 FineReport 数据集 → 设计器排版 → 浏览器预览和交付。DBeaver 并不转发数据，关闭它不影响正常连接 MySQL 的报表。CPT 适合普通报表和填报；FVS（FineVis 数据可视化）适合组件式看板；旧 FRM 自 11.5.1 起已取消新建入口，已有 FRM 仍可编辑和访问；服务器数据集是可复用的查询定义，不是 MySQL 新表。",
     "steps": [
       "准备 Windows、MySQL Server、DBeaver Community 与 FineReport 本地设计器，已安装的软件无需重复安装。A02 详细讲解连接和初始化练习库，本章先做不依赖数据库的静态报表。",
-      "从帆软官方渠道下载安装与你环境匹配的 FineReport 11.x 设计器，启动后先记录帮助/关于中的版本和 JAR 日期；不需要连接公司系统。",
+      "从帆软官方下载渠道获取 11.5.17 对应设计器（已经安装则不重装、不自动升级），打开「帮助 → 关于软件」核对版本 11.5.17 及 JAR 日期；课程默认此版本，记录本地工程路径。版本不符先说明差异，不按其他版本界面硬套。",
       "在设计器菜单栏点击 文件 → 新建普通报表。认识左下数据集区、中间单元格网格、右侧单元格属性、上方工具栏。",
       "在 A1 输入 门店经营日报，在 A2 输入 门店，B2 输入 销售额，A3 输入 示例门店，B3 输入 1000（数字，不是带元字的文本）。",
       "拖动 A1:B1 选区，使用工具栏合并单元格；标题居中、加粗，表头设置浅色背景；拖动列边界调整宽度。",
       "文件 → 保存，选择本地工程 reportlets 下新建 training 文件夹，保存 A01_first.cpt。通过工具栏 分页预览 在浏览器打开；若未自动打开，复制设计器提供的本地预览地址。",
-      "修改 B3 为 1200，再保存和刷新预览；理解设计器中看到的是设计状态，浏览器是运行状态。"
+      "修改 B3 为 1200，再保存和刷新预览；理解设计器中看到的是设计状态，浏览器是运行状态。",
+      "在文件菜单确认「新建普通报表」；若有「新建可视化看板」，将在 D02 学习 FVS。没有「新建决策报表」是 11.5.17 的正常情况，不必重装。FVS 入口还取决于 FineVis 插件、工程及许可。"
     ],
     "expected": "预览显示标题、两列数据，销售额为 1200。关闭后仍能在设计器重新打开 CPT。",
     "exercise": "不看步骤，新建一张含日期、门店、销售额三列表的静态报表。",
@@ -32,7 +33,10 @@ window.FINEREPORT_COURSE = [
     "trouble": "浏览器无法打开：先确认本地引擎启动、端口没有冲突，查看设计器预览日志。菜单名称因版本略有差异；提供截图给 Agent，而不是猜按钮。",
     "refs": [
       "https://help.fanruan.com/finereport/doc-view-72.html",
-      "https://dbeaver.com/docs/dbeaver/Database-driver-MySQL/"
+      "https://dbeaver.com/docs/dbeaver/Database-driver-MySQL/",
+      "https://help.fanruan.com/finereport/doc-view-5608.html",
+      "https://help.fanruan.com/finereport/doc-view-5530.html",
+      "https://help.fanruan.com/finereport/doc-view-4733.html"
     ]
   },
   {
@@ -122,9 +126,9 @@ window.FINEREPORT_COURSE = [
     "concept": "连接回答去哪取数据；数据集回答取哪些字段和记录。服务器数据集在当前工程内可复用；模板数据集属于当前模板。两者都不是 MySQL 视图。 DBeaver 和 FineReport 分别通过 JDBC 直接连接同一 MySQL；DBeaver 保存的连接不会自动出现在 FineReport 中，也无需导出 Excel 才能做报表。",
     "steps": [
       "在 DBeaver 选择练习库 SQL 编辑器，按 Ctrl+Enter 执行 SELECT @@port, DATABASE(); 确认实例及库，再执行本章 SQL，核对9行。记录真实主机、端口、库名及字段；两个客户端的连接和驱动配置相互独立。",
-      "打开设计器 → 服务器 → 定义数据连接，点击新增 → JDBC，类型 MySQL，连接名称填 training_mysql。",
+      "在 11.5.17 设计器顶部菜单「服务器 → 定义数据连接」，点击新增，选择 JDBC/MySQL 类型（按对话框所显示的选项），连接名称填 training_mysql。",
       "URL 填 jdbc:mysql://127.0.0.1:3306/biz_report_training（3306 替换为真实端口）；驱动使用版本自带且兼容的 MySQL 驱动，现代驱动类常见 com.mysql.cj.jdbc.Driver。输入本地报表只读账号密码，点击测试连接，成功后保存。",
-      "进入 服务器 → 服务器数据集（部分版本叫定义服务器数据集/管理服务器数据集），新增 数据库查询，命名 ds_daily，数据连接选择 training_mysql，粘贴下方 SQL。点击预览，确认九行及字段。保存。",
+      "进入 服务器 → 服务器数据集，新增 数据库查询，命名 ds_daily，数据连接选择 training_mysql，粘贴下方 SQL。点击预览，确认九行及字段。保存。",
       "新建普通报表，在数据集面板切换到 服务器数据集 标签，找到 ds_daily 并展开字段。若没有出现，刷新或确认当前工作目录是否为刚才定义数据集的工程。",
       "再在 模板数据集 标签下点击 + → 数据库查询，命名 ds_local，选择同一连接，使用同一 SQL 预览；观察切换另一个 CPT 时 ds_local 不存在，但 ds_daily 可复用。",
       "保存 B01_data.cpt。把 store_name、net_amount 分别拖到 A2、B2，并在 A1/B1 写表头；先做基础预览，下一章统一配置扩展和列表。",
@@ -146,8 +150,9 @@ window.FINEREPORT_COURSE = [
     ],
     "trouble": "No suitable driver：核对 JDBC 驱动和设计器 JAR；Unknown database：核对库名；找不到服务器数据集：检查本地/远程工作目录。WebReport 的 HTTP 端口不是 MySQL 端口。 DBeaver 可查而 FineReport 不可查：核对两者 host、port、database、用户授权、驱动和 FineReport 本地/远程运行位置。",
     "refs": [
-      "https://help.fanruan.com/finereport/doc-view-106.html",
-      "https://help.fanruan.com/finereport/doc-view-2560.html"
+      "https://help.fanruan.com/finereport/doc-view-234.html",
+      "https://help.fanruan.com/finereport/doc-view-235.html",
+      "https://help.fanruan.com/finereport/doc-view-106.html"
     ]
   },
   {
@@ -262,8 +267,8 @@ window.FINEREPORT_COURSE = [
     "steps": [
       "复制 B04_format.cpt 为 C01_filter.cpt。在模板数据集区新建 ds_filter，连接 training_mysql，粘贴下方 SQL；参数区识别 start_date、end_date、store。",
       "给参数默认值 2026-10-01、2026-10-03、S001；测试数据集预览应三行。重新将 A3:H3 绑定 ds_filter 对应字段（日期、城市、编码、名称、销售、目标、达成、订单）。",
-      "进入报表上方参数面板编辑区域，使用添加/生成参数控件功能；拖入两个日期控件和一个下拉框，名称分别设为 start_date、end_date、store，日期格式 yyyy-MM-dd，默认值和 SQL 一致。",
-      "store 下拉框数据字典选 数据查询/数据集，选择 ds_stores，实际值 store_id、显示值 store_name，默认实际值 S001；拖入查询按钮，布局成两日期一门店一按钮。",
+      "进入报表上方参数面板编辑区域，使用参数面板的控件添加/生成方式；拖入两个日期控件和一个下拉框，名称分别设为 start_date、end_date、store，日期格式 yyyy-MM-dd，默认值和 SQL 一致。",
+      "选中 store 下拉框，在右侧属性 → 数据字典 → 编辑，选择数据查询/数据集，选择 ds_stores，实际值 store_id、显示值 store_name，默认实际值 S001；拖入查询按钮，布局成两日期一门店一按钮。",
       "分页预览，选 10月2日 到 10月3日、S002，点击查询；应只出现两条（900、500）。再改 S003 检查最后一天保留0销售。",
       "测试开始日期大于结束日期时应无结果，并在生产加入日期必填、范围和起止校验；对非法门店代码拒绝请求，开启平台 SQL 防注入并使用最小权限。"
     ],
@@ -283,7 +288,8 @@ window.FINEREPORT_COURSE = [
     ],
     "trouble": "SQL 语法错误：确认引号及参数格式；没有查询按钮：进入参数面板编辑而非报表主体；无结果先查看数据集默认值预览。",
     "refs": [
-      "https://help.fanruan.com/finereport/edition-view-36758-0.html",
+      "https://help.fanruan.com/finereport/doc-view-158.html",
+      "https://help.fanruan.com/finereport/edition-view-61159-0.html",
       "https://help.fanruan.com/finereport/doc-view-2219.html"
     ]
   },
@@ -297,7 +303,7 @@ window.FINEREPORT_COURSE = [
     "steps": [
       "复制 C01 为 C02_multi.cpt。新建数据集 ds_cities：SELECT DISTINCT city FROM dim_store ORDER BY city;；新建 ds_city_stores（下方第一条 SQL），测试 city 默认 郑州，返回 S001/S002。",
       "在参数面板拖一个下拉框，名称 city，字典 ds_cities，实际/显示均 city，默认 郑州。删除原 store 单选控件，新增 下拉复选框，名称 stores。字典 ds_city_stores，实际 store_id、显示 store_name。",
-      "在下拉复选框属性中选择返回值类型 字符串，分隔符为英文逗号 ,（不要加引号）；默认 S001。选中 S001/S002 时，参数应返回 S001,S002。",
+      "在下拉复选框属性中选择返回值类型 字符串，分隔符填半角逗号 ,；开始符、结束符都留空（不要加引号）；默认 S001。选中 S001/S002 时，参数应返回 S001,S002。",
       "创建/改用 ds_multi（第二条 SQL），参数 city、stores、start_date、end_date 默认设 郑州、S001,S002、2026-10-01、2026-10-03。先预览6行，再重新绑定 A3:H3 到 ds_multi 对应字段。",
       "参数字典引用 city 后通常随前置控件改变而刷新；若当前版本未刷新，核对控件联动配置及数据集参数默认/传值。切换洛阳时清空原 stores 选择、重新选择 S003；查询应仅3行。",
       "验证空选择、单选、多选与切换城市：空选0行；郑州两店6行、销售5000；洛阳S003三行销售1000。即使旧门店值未清空，主 SQL city 条件也阻止不一致组合。生产另加服务端授权、值白名单、输入长度限制和 SQL 防注入。",
@@ -319,8 +325,8 @@ window.FINEREPORT_COURSE = [
     ],
     "trouble": "只返回第一项：检查字符串返回方式与分隔符；城市变更不刷新：检查字典数据集是否引用 city；空选异常：检查参数实际值。",
     "refs": [
-      "https://help.fanruan.com/finereport/doc-view-1285.html",
-      "https://help.fanruan.com/finereport/doc-view-4474",
+      "https://help.fanruan.com/finereport/doc-view-256.html",
+      "https://help.fanruan.com/finereport/doc-view-158.html",
       "https://help.fanruan.com/finereport/doc-view-2219.html"
     ]
   },
@@ -396,35 +402,43 @@ window.FINEREPORT_COURSE = [
   {
     "id": "D02",
     "group": "D · 可视化与驾驶舱",
-    "title": "决策报表 FRM、KPI 与组件联动",
+    "title": "FVS 可视化看板、KPI 与组件联动（11.5.17）",
     "time": 90,
-    "goal": "设计一个经营驾驶舱，并点击门店让明细组件更新。",
-    "concept": "FRM 使用组件布局，报表块、图表和控件各自负责展示或输入。组件联动通过传参让目标对象重新取数。KPI 应统一日期与筛选口径。",
+    "goal": "在具备 FineVis 插件与许可的 11.5.17 中创建 FVS 经营驾驶舱，绑定指标、图表、表格并配置点击联动；无许可时完成 CPT 替代方案。",
+    "concept": "11.5.17 已不提供新建 FRM 的入口；旧决策报表仅继续编辑或访问。新建组件式看板使用 FineVis 数据可视化（FVS）。FineReport 11.5.17 发布说明涉及 FVS V4.16.0，但设计器版本不等于插件版本，应在插件管理中实际核对。画布、数据源、组件列表、图层、配置栏和保存/预览是 FVS 的主要工作区；组件点击事件可向指定对象传参。",
     "steps": [
-      "文件 → 新建决策报表；若功能受许可限制，先完成普通报表版本，记录限制而非伪造。选择适合屏幕的自适应布局，顶部标题区、上方三KPI、中间柱状和折线、底部明细。",
-      "创建 ds_kpi（第一条 SQL），拖报表块组件，双击进入内部网格，绑定销售、目标、达成；三项可同一报表块分三组，分别格式化。",
-      "拖柱状图组件，使用 D01 ds_store_chart，分类 store_name、值 sales；拖折线图组件，使用 ds_trend。调整布局让标题、单位与轴不被遮挡。",
-      "拖两个报表块组件：store_list 绑定 ds_month，保留编码 A2 和名称 B2；detail_block 使用 ds_detail（第二条 SQL，参数 store 默认 S001），显示日期与销售。组件名称在属性面板核对。",
-      "选 store_list 中名称格 B2 → 超级链接 → 当前决策报表对象，目标 detail_block，参数 store 公式 =A2。预览，点击 S002，底部应变为600/900/500。",
-      "统一标题标注固定区间 2026-10-01~03，本章 KPI 与图表固定总览，只有底部明细联动；不要误称全局筛选。保存 D02_dashboard.frm，在浏览器缩放和不同窗口宽度下测试。"
+      "在 11.5.17 设计器检查 FineVis 数据可视化插件是否安装、启用，并确认工程许可允许使用 FVS（插件版本另行记录）。官方 11.5.17 更新日志涉及 FVS V4.16.0，不自动假定已安装该版本。若入口缺失，先核对插件兼容性与注册授权，不尝试新建 FRM、不绕过许可。",
+      "有条件时点击「文件 → 新建可视化看板」，选择创建空白可视化看板，名称 D02_dashboard，尺寸 1920×1080（也可用1280×720），选默认主题并创建模板。认识数据源、组件列表、画布、组件图层、右侧配置栏、保存预览区。标题置于顶部，KPI 在上，图表居中，明细在底部。",
+      "在数据源中新增模板数据集 ds_kpi（第一条 SQL），再使用 D01 的 ds_store_chart、ds_trend（若为模板数据集则在本看板重新定义；服务器数据集可复用）。创建 ds_detail（第二条 SQL，参数 store 默认 S001）。分别预览 SQL：KPI 一行、排名三行、趋势三行、明细三行。",
+      "从组件列表添加表格组件作为 KPI 区；选中它点击右侧「编辑组件」或右上角编辑按钮，按普通报表单元格方式绑定 sales、target、rate，设置 #,##0.00 和 0.00%，将数据格设为不扩展（数据集仅一行）。点击「返回可视化看板」。可选用基础指标卡图表代替，但若其类型受扩展图表许可限制，继续用表格。",
+      "在组件列表选择基础柱形图和折线图，选中后在右侧内容/数据设置绑定 ds_store_chart、ds_trend：门店名称或日期作为分类，sales 作为值；设置标题、单位与排序。另加表格组件 detail_block，编辑表格：A1 写 日期、B1 写 销售，A2/B2 绑定 ds_detail 的 d/net_amount，按 B02 列表扩展。回到画布并在图层中确认组件名。",
+      "为演示精确联动，新增源柱形图 store_selector：新建数据集 ds_selector（第三条 SQL），分类取 store_id（S001、S002、S003），值 sales。选中柱形图，在右侧交互配置添加点击事件，执行动作选择「组件联动」，范围选指定对象、联动对象选 detail_block，参数名 store，参数值在事件的可选字段/公式编辑器中选当前点击的分类值（门店编码，不能用固定字符串或销售金额）。若不同插件版本字段名称有差异，按官方 FVS 点击联动示例和实际截图选择。",
+      "保存看板 D02_dashboard.fvs，点击右上角预览。点击 S002 后 detail_block 应显示 600/900/500；再点击 S003 应显示 400/600/0。顶部 KPI 和其他总览图仍固定为全店 6000/6400/93.75%；本次仅指定对象联动，不称为全局筛选。调整画布自适应并测试浏览器缩放。",
+      "无 FineVis 插件或许可时执行替代方案：新建普通报表 D02_dashboard.cpt，将 KPI、排名与趋势图排在同一 CPT；另做门店明细 CPT，按 C01 设置 store 下拉框和查询按钮，或按 C03 以网络报表超级链接钻取。记录为 CPT 替代交付，不把它称为 FVS 或假定已完成 FVS 联动。"
     ],
-    "sql": "SELECT SUM(net_amount) sales,SUM(target_amount) target,SUM(net_amount)/NULLIF(SUM(target_amount),0) rate FROM v_daily_store_sales;\nSELECT d,store_id,net_amount FROM v_daily_store_sales WHERE store_id='${store}' ORDER BY d;",
-    "expected": "KPI 6000/6400/93.75%，点击 S002 后明细三行且其他总览不变。",
-    "exercise": "把日期参数同时传入 KPI、趋势、排名、明细各数据集，测试同一区间。",
-    "answer": "为四个数据集统一增加 start_date/end_date 参数与日期条件，配置同名控件和查询触发，10月2日全局销售应2300、目标2300。",
+    "sql": "-- ds_kpi\nSELECT SUM(net_amount) sales,SUM(target_amount) target,SUM(net_amount)/NULLIF(SUM(target_amount),0) rate FROM v_daily_store_sales;\n-- ds_detail（FineReport 参数，DBeaver 验证时替换为 S001 等具体值）\nSELECT d,store_id,net_amount FROM v_daily_store_sales WHERE store_id='${store}' ORDER BY d;\n-- ds_selector\nSELECT store_id,SUM(net_amount) sales FROM v_daily_store_sales GROUP BY store_id ORDER BY store_id;",
+    "expected": "有 FineVis 条件：FVS 看板 KPI=6000/6400/93.75%，S002 明细600/900/500，S003明细400/600/0；固定总览不变。无条件：CPT KPI、图表与参数查询/钻取正确，明确未验证 FVS。",
+    "exercise": "为所有指标、趋势、排名与明细增加统一的日期查询；若有 FVS 使用查询面板和参数绑定，否则使用 CPT 参数面板。验证 10月2日全局销售2300、目标2300。",
+    "answer": "在每个需要受日期影响的数据集中增加 start_date、end_date 与日期过滤条件；FVS 通过查询面板控件绑定同名参数并触发查询，CPT 通过参数面板实现。预览核对 10月2日销售2300、目标2300。指定门店点击仅更新明细，测试时不要误把固定总览当全局联动。",
     "quiz": [
-      "FRM 组件联动的关键是什么？",
+      "FineReport 11.5.17 中从零制作组件式经营驾驶舱，应优先选择什么？",
       [
-        "组件同色",
-        "向目标组件传入参数",
-        "合并数据库所有表"
+        "文件 → 新建决策报表 FRM",
+        "安装并授权兼容 FineVis 后新建可视化看板 FVS",
+        "将所有数据库表合并"
       ],
       1,
-      "目标组件用传入参数重新获取所需记录。"
+      "11.5.1 起取消 FRM 新建入口；11.5.17 的新看板路线是 FVS，已有 FRM 仍可编辑和访问。"
     ],
-    "trouble": "点击无反应：核对目标组件名称和数据集参数；组件溢出：检查布局、固定尺寸和自适应；功能未注册：检查许可。",
+    "trouble": "没有新建决策报表：正常版本变化；没有新建可视化看板：检查 FineVis 安装、版本兼容和许可；点击联动不生效：核对触发事件、指定目标、store 参数和当前点击分类字段；表格错位：核对数据列扩展；若 FVS 插件实际版本不同，以对应官方说明和截图为准。",
     "refs": [
-      "https://help.fanruan.com/finereport/doc-view-651"
+      "https://help.fanruan.com/finereport/doc-view-5608.html",
+      "https://help.fanruan.com/finereport/doc-view-5530.html",
+      "https://help.fanruan.com/finereport/doc-view-4733.html",
+      "https://help.fanruan.com/finereport/doc-view-4337.html",
+      "https://help.fanruan.com/finereport/doc-view-4339.html",
+      "https://help.fanruan.com/finereport/edition-view-60905-18.html",
+      "https://help.fanruan.com/finereport/doc-view-658.html"
     ]
   },
   {
@@ -470,12 +484,13 @@ window.FINEREPORT_COURSE = [
     "goal": "把模板交付到授权测试平台，区分报表访问权限与行级数据权限。",
     "concept": "本地模板不等于已上线。生产部署需同版本、同名连接/服务器数据集、授权和回滚。目录权限控制能否访问入口；数据权限控制能看哪些行，前端下拉框不是安全边界。",
     "steps": [
-      "在本地记录模板相对路径、FineReport 版本、连接名称、数据集名称、参数默认值及依赖。导出或备份 CPT/FRM；不要将生产连接配置和密码提交公开仓库。",
+      "在本地记录模板相对路径、FineReport 版本、连接名称、数据集名称、参数默认值及依赖。导出或备份 CPT/FVS（旧 FRM 仅维护）；不要将生产连接配置和密码提交公开仓库。",
       "仅连接获得批准的测试报表服务器。由管理员在测试环境建立同名 training_mysql、所需服务器数据集，确认 DB 可达、JAR/插件/许可一致。",
       "通过管理员批准的模板上传方式或设计器远程工作目录连接，把 training 模板部署到测试工程 reportlets 路径；远程设计修改可能即时生效，禁止直接试改正式环境。",
       "登录数据决策平台 → 管理系统 → 目录管理 → 管理目录，创建 测试经营报表 文件夹，添加模板节点，选择 training/C01_filter.cpt；保存后管理员先预览。",
       "在用户/角色管理建立测试角色并授予该目录查看权限；用普通用户账号验证可访问授权节点、不可访问未授权节点（包括直接 URL）。",
-      "生产中根据可信登录身份与用户-门店授权表在服务端做行级过滤，拒绝篡改参数的跨店访问；配合数据库最小权限与 SQL 防注入。记录权限验证结果，出错回滚到备份模板及配置。"
+      "生产中根据可信登录身份与用户-门店授权表在服务端做行级过滤，拒绝篡改参数的跨店访问；配合数据库最小权限与 SQL 防注入。记录权限验证结果，出错回滚到备份模板及配置。",
+      "发布 FVS 看板时同时确认测试服务器 FineReport 11.5.17、FineVis 插件及许可兼容；挂载后检查关联模板、查询参数、组件联动与权限。旧 FRM 维护需保留原文件，迁移 FVS 应先备份并逐项回归，不承诺自动转换完全等价。"
     ],
     "expected": "测试角色能打开授权目录；未授权账号和直接URL均不能访问受保护资源；跨店访问测试必须由实际安全配置验证。",
     "exercise": "写出从本地 C02 报表到测试平台的上线清单，至少含备份、连接、目录、权限、回滚。",
@@ -494,7 +509,9 @@ window.FINEREPORT_COURSE = [
     "refs": [
       "https://help.fanruan.com/finereport/doc-view-678.html",
       "https://help.fanruan.com/finereport/doc-view-711.html",
-      "https://help.fanruan.com/finereport/doc-view-2219.html"
+      "https://help.fanruan.com/finereport/doc-view-2219.html",
+      "https://help.fanruan.com/finereport/doc-view-5608.html",
+      "https://help.fanruan.com/finereport/doc-view-658.html"
     ]
   },
   {
@@ -510,7 +527,8 @@ window.FINEREPORT_COURSE = [
       "再按实际业务配置每日指定时刻、服务器时区与上一业务日的参数表达式，表达式用界面提供的公式编辑器并验证实际传值；练习库只有三天，动态当天可能无数据，属预期。",
       "配置任务失败通知给测试接收者，避免发送至真实客户；检查执行记录、输出文件与数据。停用测试任务，防止长期产生垃圾文件。",
       "在 DBeaver 执行 EXPLAIN 下方查询，查看 type、key、rows。订单表已有 (order_date,store_id) 索引；小表优化器选全表扫描不一定是问题。数据量大时先测再调整索引。",
-      "在同参数下分别记录 SQL 耗时、报表预览耗时与导出耗时；检查重复数据集调用、大量扩展单元格、图表聚合与网络。日志需脱敏；不要随意提高内存或改生产索引。"
+      "在同参数下分别记录 SQL 耗时、报表预览耗时与导出耗时；检查重复数据集调用、大量扩展单元格、图表聚合与网络。日志需脱敏；不要随意提高内存或改生产索引。",
+      "11.5.17 平台继承了 11.5.13 引入的定时调度运行检测；具备权限时结合运行检测和执行记录进行任务预检及事后排查，不批量删除或清空任务。安全检查功能已在 11.5.10 内置，勿为排查关闭安全设置。"
     ],
     "sql": "EXPLAIN SELECT order_id,store_id,net_amount FROM fact_order WHERE order_date >= '2026-10-01' AND order_date < '2026-10-04' AND store_id='S001';",
     "expected": "能手动运行固定参数任务并得到3000（若无许可则写配置与验证计划）；能解释 EXPLAIN 基本列。",
@@ -528,7 +546,8 @@ window.FINEREPORT_COURSE = [
     ],
     "trouble": "任务空报表：检查日期、时区和参数默认值；任务失败：看调度记录和服务器日志、连接、权限、磁盘。",
     "refs": [
-      "https://help.fanruan.com/finereport/edition-view-34930-45.html"
+      "https://help.fanruan.com/finereport/edition-view-34930-45.html",
+      "https://help.fanruan.com/finereport/doc-view-4699.html"
     ]
   },
   {
@@ -542,10 +561,11 @@ window.FINEREPORT_COURSE = [
       "写需求：营运主管按日期、城市、多门店查询销售/目标/达成/订单数/毛利，支持明细钻取、导出和经营总览。仅用模拟库，不接生产。",
       "先画表头：A1:H1 标题；A2:H2 日期、城市、门店、销售、目标、达成、订单、毛利；A3:H3 数据行；另做按店月报与总计。定义达成率=销售/目标，毛利=销售-成本。",
       "在 DBeaver 独立编写日报、月报、订单、趋势、KPI 查询；核验9行、16单、6000/6400、93.75%、2400。每条 SQL 注释粒度与参数。",
-      "在设计器建或复用服务器数据集；参数化查询可使用模板数据集。完成 F01_daily.cpt、F01_month.cpt、F01_orders.cpt、F01_dashboard.frm，参照前章配置联动与格式，但先自行尝试。",
+      "在设计器建或复用服务器数据集；参数化查询可使用模板数据集。完成 F01_daily.cpt、F01_month.cpt、F01_orders.cpt、F01_dashboard.fvs（具备 FineVis 条件时；否则 F01_dashboard.cpt），参照前章配置联动与格式，但先自行尝试。",
       "测试日期单日、多选、空选、零目标、无数据、错序、钻取、Excel/PDF、页面缩放；若有测试平台，做权限与调度验证。将截图与真实结果写入验收记录，不伪造成功。",
       "交付：保存模板、查询 SQL、指标字典、测试用例、版本/依赖说明、部署回滚说明；将本地训练文件与生产配置隔离。向 Agent 提交你的 SQL 和截图，让其按下方标准评审。",
-      "进阶独立实战：从 database/README.md 安装 biz_report_lab，按 database/05_verify.sql 验收；在 DBeaver 使用 database/06_practice_queries.sql 探索日报、月度损益、品类、支付和库存；在 FineReport 创建独立 lab_mysql JDBC 连接和服务器数据集，制作10月经营日报（372行）、门店多选（郑州S001/S002共62行）、月度损益（12行）、库存预警与驾驶舱。该库 store_id 为整数，store_code 才是 S001；本章前述基础库验收数字不适用于 lab。"
+      "进阶独立实战：从 database/README.md 安装 biz_report_lab，按 database/05_verify.sql 验收；在 DBeaver 使用 database/06_practice_queries.sql 探索日报、月度损益、品类、支付和库存；在 FineReport 创建独立 lab_mysql JDBC 连接和服务器数据集，制作10月经营日报（372行）、门店多选（郑州S001/S002共62行）、月度损益（12行）、库存预警与驾驶舱。该库 store_id 为整数，store_code 才是 S001；本章前述基础库验收数字不适用于 lab。",
+      "企业项目以新建 CPT 与 FVS 为主，FVS 受插件及许可条件约束；如果不可用，交付 CPT 经营分析页与明细钻取，并在验收中单列 FVS 未验证。不得要求从 11.5.17 新建旧 FRM。"
     ],
     "expected": "能交付四类模板及测试记录；总计、分组、日期与钻取一致，未授权访问必须由测试验证。",
     "exercise": "不看前章，完成一张指定日期范围、指定多门店的经营日报，并以门店达成率降序排列；提供真实预览截图和 SQL。",
@@ -578,7 +598,8 @@ window.FINEREPORT_COURSE = [
       "工单2：多选控制件只查出第一项。检查控件返回值、分隔符、字典实际值、参数名及主 SQL，分别测试单选和双选。",
       "工单3：本地报表正常、发布后打不开。检查部署路径、目标工程连接/数据集、版本/许可、角色权限和服务器日志，记录每次排查证据。",
       "按100分评估：需求与口径15，SQL及核验25，CPT布局及扩展15，参数/多选/钻取20，图表/交付10，权限/测试/说明15。缺关键证据不计对应项；80分且无重大数据/权限缺陷为课程建议合格线。",
-      "把失败项记录到学习笔记，回到对应章节重做。Agent 只根据你提供的可核验证据评分，不能声称已经替你操作过本地设计器。"
+      "把失败项记录到学习笔记，回到对应章节重做。Agent 只根据你提供的可核验证据评分，不能声称已经替你操作过本地设计器。",
+      "结业记录须注明 FineReport 11.5.17、实际 FineVis 插件版本、授权限制及实际交付模板类型（CPT/FVS）；无 FineVis 时按 CPT 替代方案评估指标与图表，FVS 操作能力记为未验证。"
     ],
     "expected": "至少能解释并修复三类工单；独立交付的证据完整，可复现。",
     "exercise": "向 Agent 发送「毕业考核」，要求它给出新需求、不透露完整答案、按证据评分并针对错项补课。",

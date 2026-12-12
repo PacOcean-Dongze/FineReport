@@ -1,6 +1,10 @@
 # FineReport Academy | 帆软零基础到独立开发
 
-面向第一次接触 FineReport、希望从 SQL 取数走到企业报表交付的学员。中文课程以 **DBeaver Community + MySQL Server + FineReport 11.x 本地设计器** 为基线，使用可复现的模拟门店经营数据。不是帆软官方项目。
+面向第一次接触 FineReport、希望从 SQL 取数走到企业报表交付的学员。中文课程以 **DBeaver Community + MySQL Server + FineReport 11.5.17 本地设计器** 为基线，使用可复现的模拟门店经营数据。不是帆软官方项目。
+
+## 版本基线：FineReport 11.5.17
+
+本课程锁定 FineReport **11.5.17**（官方 2026-11-10 发布），不再使用泛称 11.x 作为操作基线。请在设计器「帮助 → 关于软件」核对实际版本。本版自 11.5.1 起已无新建 FRM 入口，新组件式看板使用 FVS；已有 FRM 仍可维护。FVS 依赖实际安装的兼容 FineVis 插件及工程许可；没有条件时按 D02 的 CPT 替代路线学习。详见 [VERSION_11.5.17.md](VERSION_11.5.17.md)。
 
 ## 只给 Agent 一个链接即可开始
 
@@ -32,7 +36,7 @@ python -m http.server 8765 --bind 127.0.0.1
 | A 入门 | [A01](lessons/A01.md) · [A02](lessons/A02.md) · [A03](lessons/A03.md) | 三软件分工、DBeaver 连接与导入、SQL |
 | B 普通报表 | [B01](lessons/B01.md) · [B02](lessons/B02.md) · [B03](lessons/B03.md) · [B04](lessons/B04.md) | 服务器数据集、父子格、交叉表、公式与导出 |
 | C 参数 | [C01](lessons/C01.md) · [C02](lessons/C02.md) · [C03](lessons/C03.md) | 日期/下拉框、复选框、级联、钻取 |
-| D 看板 | [D01](lessons/D01.md) · [D02](lessons/D02.md) | 图表、FRM、组件联动 |
+| D 看板 | [D01](lessons/D01.md) · [D02](lessons/D02.md) | 图表、FVS、组件联动 |
 | E 交付 | [E01](lessons/E01.md) · [E02](lessons/E02.md) · [E03](lessons/E03.md) | 填报、部署、权限、调度和性能 |
 | F 实战 | [F01](lessons/F01.md) · [F02](lessons/F02.md) | 完整项目、毕业考核 |
 
@@ -74,7 +78,7 @@ FineReport/
 - dim_store：门店维度；主键 store_id。fact_order：订单事实；主键 order_id；每条订单仅一行。fact_daily_target：日期×门店目标。v_daily_store_sales：日期×门店，包含无订单的目标日期；销售/目标比值为小数，目标为 0 或缺失时达成率为空。
 - v_monthly_store_pnl：月份×门店。v_order_detail：订单明细。lab_feedback：仅用于测试填报。
 - 模拟数据不代表任何真实企业。所有账号、接口、公司数据库和生产权限均由用户自行授权管理。参数替换语法只用于本地只读演示，不等于预编译绑定；生产必须有服务端授权、校验和防注入措施。
-- FineReport 版本、许可和界面可能不同；课程提供官方帮助参考。安装包、商业许可、实际 CPT/FRM 产物不随仓库分发。学习者需亲自在设计器操作并核对结果。网页进度只存浏览器，可手动导出/导入，不与 Agent 自动同步。
+- FineReport 版本、许可和界面可能不同；课程提供官方帮助参考。安装包、商业许可、实际 CPT/FVS（旧 FRM 仅维护） 产物不随仓库分发。学习者需亲自在设计器操作并核对结果。网页进度只存浏览器，可手动导出/导入，不与 Agent 自动同步。
 - 可选检查：安装 Node 后运行 `node tests/check.js`。这是课程数据和模拟计算检查，不代替真实 MySQL/FineReport 验证。
 
 官方文档：[DBeaver MySQL 连接](https://dbeaver.com/docs/dbeaver/Database-driver-MySQL/) · [DBeaver SQL 执行](https://dbeaver.com/docs/dbeaver/SQL-Execution/) · [FineReport 帮助中心](https://help.fanruan.com/finereport/)。

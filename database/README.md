@@ -3,7 +3,7 @@
  
 ## 选哪一个库？
 - **biz_report_training**：原来的 3 天、3 门店、16 单、9 日报行基础库（sql/01_init.sql）。A01–F02 的原有标准答案和网页模拟器使用这个库，保持不变。
-- **biz_report_lab**：本目录新增的 2026 全年企业实训库，12 门店、24 商品、21895 单、43790 明细，适合进阶 SQL、经营报表、FRM、库存、支付与利润。两库可以并存，不影响已有 biz_report。进阶库门店主键是整数，门店编码是 store_code；不要直接把基础库 SQL 的 S001 当成整数 store_id。
+- **biz_report_lab**：本目录新增的 2026 全年企业实训库，12 门店、24 商品、21895 单、43790 明细，适合进阶 SQL、经营报表、FVS、库存、支付与利润。两库可以并存，不影响已有 biz_report。进阶库门店主键是整数，门店编码是 store_code；不要直接把基础库 SQL 的 S001 当成整数 store_id。
  
 ## DBeaver 一键安装（推荐小白）
 1. 下载或 git pull 项目；启动本地 MySQL 与 DBeaver。新建或打开本地 MySQL 连接（Host 127.0.0.1，实际端口，具有建库权限的账号），测试连接。不要选择公司或生产连接。
@@ -79,9 +79,9 @@
  
 指标：净销售=数量×售价×(1−折扣率)，毛利=净销售−商品成本，整体达成率=SUM(销售)/NULLIF(SUM(目标),0)，客单价=销售/订单数，经营利润=毛利−模拟费用（非完整会计利润）。库存是快照，不能跨月份简单求和；目标、费用必须先按相同粒度聚合再 JOIN。全部数据为模拟，不对应真实品牌、个人或公司。
  
-## FineReport 进阶实操路线
+## FineReport 11.5.17 进阶实操路线
 建 lab_mysql 连接后先在 DBeaver 核验 [06_practice_queries.sql](06_practice_queries.sql)，然后创建服务器数据集：ds_lab_daily（日报）、ds_lab_store（门店字典）、ds_lab_pnl（月报）、ds_lab_inventory（库存预警）、ds_lab_product（品类分析）、ds_lab_payment（支付）。每个数据集使用一条 SELECT，不要把 USE 或整份 SQL 安装脚本粘贴到 FineReport 数据集。
  
-建议独立完成：10月经营日报（372行，12×31）、城市下拉联动门店复选框（郑州双选S001/S002为62行）、按门店钻取订单、月度损益表（12行）、品类及支付图表、月末库存预警、KPI 驾驶舱、填报练习。DBeaver 验证 FineReport 参数时先换为真实值。生产使用受支持的安全参数机制及服务端数据授权；本练习只用本地只读数据。
+建议独立完成：10月经营日报（372行，12×31）、城市下拉联动门店复选框（郑州双选S001/S002为62行）、按门店钻取订单、月度损益表（12行）、品类及支付图表、月末库存预警、KPI 驾驶舱（FVS，需兼容 FineVis 插件及许可；不可用则按 D02 制作 CPT 替代页）、填报练习。11.5.17 无新建 FRM 入口。DBeaver 验证 FineReport 参数时先换为真实值。生产使用受支持的安全参数机制及服务端数据授权；本练习只用本地只读数据。
  
 参考结构：[FineReport_WorkBench/sql](https://github.com/HoneybadgerOvO/FineReport_WorkBench/tree/main/sql)。本目录不复制其 SQL 内容，使用本项目独立生成的表和数据。
